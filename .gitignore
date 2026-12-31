@@ -8,3 +8,4 @@ __pycache__/
 .renv/
 *:Zone.Identifier
 web/data/
+video/out/

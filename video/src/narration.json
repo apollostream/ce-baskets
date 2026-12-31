@@ -1,0 +1,92 @@
+{
+ "lines": [
+  {
+   "id": "n01",
+   "text": "Imagine a family. Three people, renting a home in California."
+  },
+  {
+   "id": "n02",
+   "text": "They earn a hundred and ten thousand dollars a year. Add up everything they own, take away everything they owe, and sixty-nine thousand, eight hundred dollars is left."
+  },
+  {
+   "id": "n03",
+   "text": "So... are they doing well?"
+  },
+  {
+   "id": "n04",
+   "text": "You can't say. Not yet. Not until you ask: compared with whom?"
+  },
+  {
+   "id": "n05",
+   "text": "Every light here is a real American family. Four thousand, three hundred and sixty of them, who told the Federal Reserve what they own, and what they owe."
+  },
+  {
+   "id": "n06",
+   "text": "Line them up, from the least wealth to the most, and our family is here. Thirty-second out of a hundred. It looks as if they're falling behind."
+  },
+  {
+   "id": "n07",
+   "text": "But two out of three American families own their home. Ours rents. So let the owners' lights go out."
+  },
+  {
+   "id": "n08",
+   "text": "Now they're seventy-seventh. Suddenly, they're comfortably ahead!"
+  },
+  {
+   "id": "n09",
+   "text": "But most of those renters earn less than they do. So keep only the families who really are like them: renting, about the same age, a similar income, a similar size."
+  },
+  {
+   "id": "n10",
+   "text": "Fifty-seventh. Close to the middle."
+  },
+  {
+   "id": "n11",
+   "text": "Their money never changed. Only the comparison did."
+  },
+  {
+   "id": "n12",
+   "text": "Spending works the same way. Sixty thousand dollars a year is a lot for one household, and lean for another."
+  },
+  {
+   "id": "n13",
+   "text": "So here's a page that asks the question properly."
+  },
+  {
+   "id": "n14",
+   "text": "Describe your household, and it finds the ones like yours. Then it shows you where you fall: your income, your groceries, your rent, your savings, your debts."
+  },
+  {
+   "id": "n15",
+   "text": "Each bar is the middle half of those households. The dot is you."
+  },
+  {
+   "id": "n16",
+   "text": "Flip a switch, let the homeowners back in, and the answer changes."
+  },
+  {
+   "id": "n17",
+   "text": "It tells you how sure it is. And when too few households are like yours, it warns you, and hides the ranking."
+  },
+  {
+   "id": "n18",
+   "text": "And it's private. The survey comes to you. Your numbers never leave your browser."
+  },
+  {
+   "id": "n19",
+   "text": "Curious what's under the hood? Seven hundred and twenty decision trees, grown from the spending of seventy-eight hundred real households."
+  },
+  {
+   "id": "n20",
+   "text": "The mathematics is all there, if you want it: the equations, the tests, and all of the code."
+  },
+  {
+   "id": "n21",
+   "text": "A percentile can't tell you what's wise, or what's enough. But it can make sure you're looking at the right crowd."
+  },
+  {
+   "id": "n22",
+   "text": "So the next time someone tells you how you're doing... ask them: compared with whom?"
+  }
+ ]
+}

@@ -1,0 +1,183 @@
+1
+00:00:02,982 --> 00:00:07,332
+Imagine a family. Three people, renting a home in California.
+
+2
+00:00:07,832 --> 00:00:11,382
+They earn a hundred and ten thousand dollars a year.
+
+3
+00:00:11,412 --> 00:00:14,422
+Add up everything they own, take away everything they owe,
+
+4
+00:00:14,452 --> 00:00:18,138
+and sixty-nine thousand, eight hundred dollars is left.
+
+5
+00:00:18,763 --> 00:00:20,876
+So are they doing well?
+
+6
+00:00:21,979 --> 00:00:26,550
+You can't say. Not yet. Not until you ask: compared with whom?
+
+7
+00:00:28,967 --> 00:00:32,917
+Every light here is a real American family.
+
+8
+00:00:32,947 --> 00:00:36,277
+Four thousand, three hundred and sixty of them, who told the Federal Reserve
+
+9
+00:00:36,307 --> 00:00:38,547
+what they own, and what they owe.
+
+10
+00:00:39,196 --> 00:00:44,346
+Line them up, from the least wealth to the most, and our family is here.
+
+11
+00:00:44,376 --> 00:00:45,986
+Thirty-second out of a hundred.
+
+12
+00:00:46,016 --> 00:00:48,058
+It looks as if they're falling behind.
+
+13
+00:00:49,206 --> 00:00:52,646
+But two out of three American families own their home.
+
+14
+00:00:52,676 --> 00:00:56,317
+Ours rents. So let the owners' lights go out.
+
+15
+00:00:58,367 --> 00:01:00,297
+Now they're seventy-seventh.
+
+16
+00:01:00,327 --> 00:01:02,528
+Suddenly, they're comfortably ahead!
+
+17
+00:01:03,478 --> 00:01:06,568
+But most of those renters earn less than they do.
+
+18
+00:01:06,598 --> 00:01:09,428
+So keep only the families who really are like them: renting,
+
+19
+00:01:09,458 --> 00:01:13,602
+about the same age, a similar income, a similar size.
+
+20
+00:01:15,577 --> 00:01:18,024
+Fifty-seventh. Close to the middle.
+
+21
+00:01:19,772 --> 00:01:22,002
+Their money never changed.
+
+22
+00:01:22,032 --> 00:01:23,535
+Only the comparison did.
+
+23
+00:01:26,113 --> 00:01:28,343
+Spending works the same way.
+
+24
+00:01:28,373 --> 00:01:31,223
+Sixty thousand dollars a year is a lot for one household,
+
+25
+00:01:31,253 --> 00:01:33,141
+and lean for another.
+
+26
+00:01:34,324 --> 00:01:37,671
+So here's a page that asks the question properly.
+
+27
+00:01:37,770 --> 00:01:41,681
+Describe your household, and it finds the ones like yours.
+
+28
+00:01:41,711 --> 00:01:45,240
+Then it shows you where you fall: your income, your groceries,
+
+29
+00:01:45,270 --> 00:01:47,695
+your rent, your savings, your debts.
+
+30
+00:01:48,342 --> 00:01:51,852
+Each bar is the middle half of those households.
+
+31
+00:01:51,882 --> 00:01:53,493
+The dot is you.
+
+32
+00:01:55,100 --> 00:01:59,000
+Flip a switch, let the homeowners back in, and the answer changes.
+
+33
+00:02:00,291 --> 00:02:02,781
+It tells you how sure it is.
+
+34
+00:02:02,811 --> 00:02:05,701
+And when too few households are like yours, it warns you,
+
+35
+00:02:05,731 --> 00:02:07,462
+and hides the ranking.
+
+36
+00:02:08,225 --> 00:02:11,155
+And it's private. The survey comes to you.
+
+37
+00:02:11,185 --> 00:02:13,538
+Your numbers never leave your browser.
+
+38
+00:02:14,980 --> 00:02:17,510
+Curious what's under the hood?
+
+39
+00:02:17,540 --> 00:02:21,663
+Seven hundred and twenty decision trees, grown from the spending of seventy-eight
+
+40
+00:02:21,693 --> 00:02:23,776
+hundred real households.
+
+41
+00:02:24,092 --> 00:02:28,182
+The mathematics is all there, if you want it: the equations,
+
+42
+00:02:28,212 --> 00:02:30,283
+the tests, and all of the code.
+
+43
+00:02:32,133 --> 00:02:36,403
+A percentile can't tell you what's wise, or what's enough.
+
+44
+00:02:36,433 --> 00:02:39,240
+But it can make sure you're looking at the right crowd.
+
+45
+00:02:40,059 --> 00:02:44,189
+So the next time someone tells you how you're doing ask them:
+
+46
+00:02:44,219 --> 00:02:45,585
+compared with whom?
