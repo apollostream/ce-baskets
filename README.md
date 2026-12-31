@@ -8,7 +8,7 @@ National averages can't answer that. They mix renters with owners, retirees with
 
 *A fictional household: a California family of three who rent, with $110,000 of income.*
 
-**Contents:** [Quick start](#quick-start) · [Using the page](#using-the-page) · [Reading the results](#reading-the-results) · [Why "similar" matters](#why-similar-matters) · [How it works](#how-it-works) · [How accurate it is](#how-accurate-it-is) · [Limits](#limits) · [Rebuilding](#rebuilding-from-the-source-data) · [Sources](#sources)
+**Contents:** [Quick start](#quick-start) · [Using the page](#using-the-page) · [Reading the results](#reading-the-results) · [Why "similar" matters](#why-similar-matters) · [How it works](#how-it-works) · [How accurate it is](#how-accurate-it-is) · [Limits](#limits) · [Rebuilding](#rebuilding-from-the-source-data) · [License](#license) · [Sources](#sources)
 
 ## Quick start
 
@@ -161,6 +161,10 @@ Error is measured by quantile loss, a proper scoring rule ([Gneiting and Raftery
 | `data-raw/` | Build, test and chart scripts |
 | `docs/` | [Methods](docs/methods.md), [spending results](docs/results.md), [BLS check](docs/reproduction-2024.md), [net worth](docs/wealth.md), and result tables |
 | `private/` | Your saved entries, never committed |
+
+## License
+
+MIT. See [LICENSE](LICENSE). The price files in `data/prices/` come from the Bureau of Economic Analysis and the Bureau of Labor Statistics.
 
 ## Sources
 
