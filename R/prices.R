@@ -56,3 +56,11 @@ load_cpi <- function(dir = "data/prices") {
     out[order(out$year, out$month), ]
   }))
 }
+
+# Telephone services alone (CPI series SEED); utilities otherwise follow fuel and water prices.
+load_phone <- function(dir = "data/prices") {
+  d <- jsonlite::fromJSON(file.path(dir, "cpi_phone_raw.json"), simplifyVector = FALSE)$Results$series[[1]]$data
+  p <- data.frame(cat = "all", year = vapply(d, function(r) as.integer(r$year), 1L), month = vapply(d, function(r) as.integer(sub("M", "", r$period)), 1L),
+    cpi = vapply(d, function(r) if (r$value == "-") NA_real_ else as.numeric(r$value), 1))
+  p[p$month <= 12, ]
+}

@@ -4,3 +4,4 @@
 - `data/prices/cpi_raw.json`: CPI-U, U.S. city average, not seasonally adjusted, 2020 to November 2026, from the BLS public API (https://api.bls.gov/publicAPI/v1/timeseries/data/). Series IDs are in `CPI_SERIES` in `R/prices.R`.
 - October 2025 CPI was never collected and stays missing.
 - Check: the 2024 all-items average is 313.689, the figure in the BLS release of October 29, 2026.
+- `data/prices/cpi_phone_raw.json`: CPI-U telephone services (CUUR0000SEED), same source.

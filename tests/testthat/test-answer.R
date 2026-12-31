@@ -14,3 +14,12 @@ test_that("rare households get no bare percentile", { a <- answer(modifyList(h, 
 test_that("bad entries are refused", { expect_error(answer(h, list(housing = -5), m, cpi)); expect_error(answer(modifyList(h, list(end_year = 2030)), list(), m, cpi)); expect_error(answer(h, list(rent = 5), m, cpi)) })
 test_that("later dollars are scaled by prices", { f <- period_factor(cpi, 2026, 11); expect_lt(f[["all"]], 1); expect_equal(unname(period_factor(cpi, 2024, 12)[["all"]]), 1) })
 test_that("median income ranks near the middle", { a <- answer(modifyList(h, list(income = a0$income$p50)), list(), m, cpi, n = 200, reps = 0); expect_lt(abs(a$income$percentile - 50), 5) })
+phone <- load_phone(file.path(root, "data/prices"))
+test_that("the housing option needs a housing entry and counts real households", {
+  expect_error(answer(h, list(), m, cpi, given_housing = TRUE), "housing payment")
+  g <- modifyList(h, list(state = "CA", size = 4, kids = 2, income = 120000)); e <- list(housing = 60000)
+  a <- answer(g, e, m, cpi, n = 1000, reps = 0, given_housing = TRUE); b <- answer(g, e, m, cpi, n = 1000, reps = 0)
+  expect_true(a$given_housing); expect_false(b$given_housing); expect_lt(a$n_eff, 40); expect_true(a$weak); expect_true(all(is.na(a$spending$percentile))); expect_gt(b$n_eff, 100)
+})
+test_that("income is not ranked against households of another age", expect_true(answer(modifyList(h, list(tenure = "owned", age = 25, size = 1, earners = 1)), list(), m, cpi, n = 200, reps = 0)$income$weak))
+test_that("phone prices temper the utilities index", { f <- period_factor(cpi, 2026, 11)[["utilities"]]; g <- period_factor(cpi, 2026, 11, phone)[["utilities"]]; expect_gt(g, f); expect_lt(g, 1.05) })

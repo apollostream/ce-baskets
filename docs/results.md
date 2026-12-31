@@ -17,4 +17,4 @@
 
 ## Side checks, after the decision
 
-`docs/sensitivity.csv`: disclosed states only, 0.81% better; other state draws, 0.66% to 0.84% better; 2025-26 households, 0.49% better but only 1.9 standard errors. Four-interview households have complete 12-month records, so the BLS missing-month factors, which repair calendar-month totals, do not apply to them. Using households with two or more interviews moves the total's percentiles by under 1% (`docs/two_interview_check.csv`).
+`docs/sensitivity.csv`: disclosed states only, 0.81% better; other state draws, 0.66% to 0.84% better; 2025-26 households, 0.49% better but only 1.9 standard errors. Four-interview households have complete 12-month records, so the BLS missing-month factors, which repair calendar-month totals, do not apply to them. Using households with two or more interviews moves the total's percentiles by under 1%; half of those are also full-year households, and the review found that households with only two or three interviews differ by up to about 1.9% (`docs/two_interview_check.csv`).
