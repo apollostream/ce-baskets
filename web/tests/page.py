@@ -39,9 +39,14 @@ def puzzle(b):
 
 def entries(b):
     g = page(b); g.click(".go"); ok("empty form is refused", g.locator("[aria-invalid=true]").count() == 6 and not g.locator("#r-spending").count(), str(g.locator("[aria-invalid=true]").count()))
-    for k, v in dict(income="$110,000", size="3", kids="3", age="45", earners="2", housing="2,300").items(): g.fill("#e-" + k, v)
+    for k, v in dict(income="$110,000", size="3", kids="3", age="45", earners="2").items(): g.fill("#e-" + k, v)
     g.select_option("#e-state", "CA"); g.select_option("#e-tenure", "renter"); g.click(".go"); ok("children fewer than people", "less than" in g.inner_text("#x-kids"))
-    g.fill("#e-kids", "1"); g.fill("#e-food_home", "abc"); g.fill("#e-health", "-5"); g.click(".go"); ok("words and negatives refused", bool(g.inner_text("#x-food_home")) and "negative" in g.inner_text("#x-health"))
+    ok("both sections start closed", not g.is_visible("#e-housing") and not g.is_visible("#e-a_bank") and g.inner_text("#n-spent") == "Nothing entered")
+    g.fill("#e-kids", "1"); compare(g); ok("note when all blank", "Add your spending to see where you fall" in g.inner_text(".hint") and not g.locator("#r-spending .t-you").count())
+    g.click(".hint .link"); ok("note opens the section", g.is_visible("#e-housing") and g.evaluate("document.activeElement.id") == "e-food_home"); g.fill("#e-housing", "2,300"); ok("bar counts entries", g.inner_text("#n-spent") == "1 of 12 entered")
+    g.click("#spent summary"); g.click(".go"); done(g); ok("closed section still counts", not g.is_visible("#e-housing") and cell(g, "spending", "housing", "you") == "$2,300"); ok("note when some blank", "Fill in the other 11 categories to see your total" in g.inner_text(".hint"))
+    g.evaluate("document.querySelector('#e-health').value = 'x'"); g.click(".go"); ok("an error opens its section", g.is_visible("#e-health") and "number" in g.inner_text("#x-health"))
+    g.fill("#e-food_home", "abc"); g.fill("#e-health", "-5"); g.click(".go"); ok("words and negatives refused", bool(g.inner_text("#x-food_home")) and "negative" in g.inner_text("#x-health"))
     g.fill("#e-food_home", ""); g.fill("#e-health", "0"); g.check("input[name=per][value='12']"); g.fill("#e-vehicles", "9000"); compare(g)
     ok("commas and dollar signs; monthly times 12; vehicles yearly", (cell(g, "spending", "housing", "you"), cell(g, "spending", "vehicles", "you")) == ("$27,600", "$9,000")); ok("blank stays blank, zero is zero", cell(g, "spending", "food_home", "rank") == "" and cell(g, "spending", "food_home", "you") == "" and "none, like" in cell(g, "spending", "health", "rank") and cell(g, "spending", "total", "you") == "")
     ok("net worth prompt when blank", "fill in every box" in g.inner_text("#r-wealth")); base = cell(g, "spending", "housing", "rank")
@@ -50,20 +55,20 @@ def entries(b):
     g.fill("#e-age", "19"); g.fill("#e-size", "9"); g.fill("#e-kids", "7"); g.fill("#e-income", "900000"); compare(g); ok("rare household is marked weak", "Weak comparison" in g.inner_text("#r-spending") and all(r == "" for r in rows(g)) and "Too few" in g.inner_text("#r-income")); ok("no errors", not g.errors, str(g.errors))
 
 def budgets(b):
-    g = page(b); sample(g); first = rows(g); ok("total is ranked", re.match(r"^4\d \(±\d+\)$", first[12]) is not None, first[12]); ok("no example marks at first", not g.locator("#r-spending .t-you.ex").count())
+    g = page(b); sample(g); first = rows(g); ok("no note when all filled", not g.locator(".hint").count() and g.inner_text("#n-spent") == "12 of 12 entered" and g.inner_text("#n-own") == "11 of 11 entered"); ok("total is ranked", re.match(r"^4\d \(±\d+\)$", first[12]) is not None, first[12]); ok("no example marks at first", not g.locator("#r-spending .t-you.ex").count())
     for per in ("1", "12"):
-        g.check(f"input[name=per][value='{per}']"); g.click("#fill2"); marked = rows(g); amounts = g.input_value("#e-food_home")
+        g.check(f"input[name=per][value='{per}']"); g.click("#fill2"); marked = rows(g); ok("bar says example budget", g.inner_text("#n-spent") == "Example budget"); amounts = g.input_value("#e-food_home")
         ok("hollow dots and asterisks", g.locator("#r-spending .t-you.ex").count() >= 12 and all(r.endswith("*") for r in marked)); compare(g); ok(f"filled budget ranks as if typed (per {per})", rows(g) == marked, amounts)
     g.check("text=Percent of total spending"); ok("percent view", "%" in cell(g, "spending", "housing", "you") and g.locator("#r-spending .rr[data-item]").count() == 12); g.check("text=Dollars")
     g.fill("#e-food_home", "801"); compare(g); r = rows(g); ok("edited amount loses its asterisk, totals keep it", not r[0].endswith("*") and r[1].endswith("*") and r[12].endswith("*"))
-    g.click("text=Undo and restore"); ok("undo restores entries", g.input_value("#e-food_home") == "9600" and g.is_checked("input[name=per][value='1']")); r = rows(g); ok("undo clears example results", r[1] == "" and r[12] == "" and r[0] != "")
+    g.click("text=Undo and restore"); ok("undo restores entries", g.input_value("#e-food_home") == "9600" and g.is_checked("input[name=per][value='1']")); r = rows(g); ok("note after undo", "Press Compare" in g.inner_text(".hint")); ok("undo clears example results", r[1] == "" and r[12] == "" and r[0] != "")
     compare(g); ok("back to the first answer", rows(g) == first); ok("no errors", not g.errors, str(g.errors))
 
 def saving(b):
     n = "localStorage.length"; g = page(b); sample(g); g.fill("#e-food_home", "9700"); g.wait_for_timeout(900); ok("nothing stored unless asked", g.evaluate(n) == 0)
     g.check("text=Save my entries"); ok("saved at once", g.evaluate(n) == 1 and "Saved" in g.inner_text("#f-end")); g.fill("#e-food_home", "9800"); g.click("#fill1"); g.reload()
     ok("restored after reload", g.input_value("#e-income") == "110000" and "Restored" in g.inner_text("#f-end") and "lower example budget" in g.inner_text("#f-spent") and g.input_value("#e-state") == "CA")
-    g.click("text=Undo and restore"); ok("undo survives a reload", g.input_value("#e-food_home") == "9800"); compare(g); g.wait_for_timeout(800); g.reload(); ok("change after restore was saved", g.input_value("#e-food_home") == "9800")
+    ok("saved amounts open their sections", g.is_visible("#e-food_home") and g.is_visible("#e-a_bank")); g.click("text=Undo and restore"); ok("undo survives a reload", g.input_value("#e-food_home") == "9800"); compare(g); g.wait_for_timeout(800); g.reload(); ok("change after restore was saved", g.input_value("#e-food_home") == "9800")
     g.click("text=Delete saved entries"); ok("deleted", g.evaluate(n) == 0 and not g.is_checked("text=Save my entries")); g.fill("#e-food_home", "1"); g.wait_for_timeout(900); g.reload(); ok("stays deleted", g.evaluate(n) == 0 and g.input_value("#e-income") == ""); ok("no errors", not g.errors, str(g.errors))
 
 def privacy(b):

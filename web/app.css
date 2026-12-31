@@ -49,12 +49,13 @@ input[type=text] { text-align: right; }
 .radios { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0; } .radios label, .tick { display: inline-flex; gap: 8px; align-items: center; min-height: 32px; cursor: pointer; }
 input[type=radio], input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--teal); flex: none; }
 .tick { margin: 12px 0 0; align-items: flex-start; } .tick input { margin-top: 3px; }
-.own { margin: 26px 0 8px; } .own summary { background: var(--teal); color: #fff; font-size: 1.1rem; font-weight: 700; padding: 13px 14px; cursor: pointer; } .own summary:hover { background: var(--deep); } .own[open] summary { margin-bottom: 12px; }
+.own { margin: 14px 0 0; } #spent { margin-top: 26px; } .count { display: block; padding-left: 1.05em; font-size: .875rem; font-weight: 400; } .own summary { background: var(--teal); color: #fff; font-size: 1.1rem; font-weight: 700; padding: 13px 14px; cursor: pointer; } .own summary:hover { background: var(--deep); } .own[open] summary { margin-bottom: 12px; }
 button { font: inherit; cursor: pointer; }
 .go { width: 100%; margin: 18px 0 4px; padding: 14px; font-size: 1.15rem; font-weight: 700; color: #fff; background: var(--you); border: 0; border-radius: 3px; } .go:hover { background: #8f0f3d; }
 .plain { padding: 7px 13px; font-weight: 600; color: var(--teal); background: #fff; border: 2px solid var(--teal); border-radius: 3px; } .plain:hover { background: var(--tint); }
 .link { padding: 0; border: 0; background: none; color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
 .warn { background: #fff0c7; border-left: 5px solid #a86c00; padding: 10px 14px; margin: 12px 0; max-width: none; } .warn button { margin-top: 8px; display: block; }
+.hint { background: var(--tint); border-left: 5px solid var(--teal); padding: 10px 14px; margin: 12px 0; max-width: none; } .hint .link { font-weight: 700; }
 .status { min-height: 1.5em; margin: 6px 0 0; }
 
 /* Results */

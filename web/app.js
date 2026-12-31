@@ -109,11 +109,21 @@
     if (!bad.length && v.kids >= v.size) fail('kids', 'This must be less than the number of people.');
     if (!bad.length && v.earners > v.size) fail('earners', 'This cannot be more than the number of people.');
     if (!bad.includes('housing') && same.checked && !(v.housing > 0)) fail('housing', 'Enter a housing payment above $0 to compare on housing cost.');
-    if (bad.length) { if (Object.keys(OWN).includes(bad[0])) $('own').open = true; inputs[bad[0]].focus(); return null; }
+    if (bad.length) { reveal(bad[0]); inputs[bad[0]].focus(); return null; }
     const p = getPer(), [y, m] = v.ending.split('-').map(Number);
     return { h: { income: v.income, state: v.state, tenure: v.tenure, size: v.size, kids: v.kids, age: v.age, earners: v.earners, urban: urban.checked, end_year: y, end_month: m },
       spend: CATS.map(k => v[k] === null ? null : v[k] * yearly(k, p)), own: Object.fromEntries(Object.keys(OWN).map(k => [k, v[k]])), examples: CATS.filter(isExample) };
   }
+
+  // ---------- the two sections that fold away ----------
+  function reveal(k) { const d = inputs[k].closest('details'); if (d) d.open = true; }
+  // Say on each bar what is inside, so that nothing is hidden without a trace.
+  function drawCounts() {
+    const n = ks => ks.filter(k => inputs[k].value.trim() !== '').length, text = (a, all) => a ? `${a} of ${all} entered` : 'Nothing entered', copied = CATS.filter(isExample).length, own = Object.keys(OWN);
+    $('n-spent').textContent = copied === 12 ? 'Example budget' : text(n(CATS), 12) + (copied ? `, ${copied} from the example budget` : '');
+    $('n-own').textContent = text(n(own), own.length);
+  }
+  function addSpending() { const k = CATS.find(c => inputs[c].value.trim() === '') || CATS[0]; reveal(k); inputs[k].scrollIntoView({ block: 'center' }); inputs[k].focus({ preventScroll: true }); }
 
   // ---------- amounts copied from an example budget ----------
   let filled = null; // { now, old, per, oldPer, name }
@@ -127,7 +137,7 @@
     say(`Filled with the ${filled.name} example budget.`);
   }
   function undo() { CATS.forEach(k => { inputs[k].value = filled.old[k]; }); setPer(filled.oldPer); filled = null; if (shown) shown = { set: 0, examples: asked.examples, drop: true }; drawFilled(); if (answers.spending) drawSpending(); keep(); say('Restored your amounts.'); }
-  function drawFilled() { filledBox.replaceChildren(...(filled ? [el('div', { class: 'warn' }, `Filled with the ${filled.name} example budget. Replace each amount with your own, then press Compare. Amounts you leave unchanged show as hollow dots, and their percentiles carry an asterisk.`, el('button', { type: 'button', class: 'plain', onclick: undo }, 'Undo and restore what I had'))] : [])); }
+  function drawFilled() { if (filled) $('spent').open = true; drawCounts(); filledBox.replaceChildren(...(filled ? [el('div', { class: 'warn' }, `Filled with the ${filled.name} example budget. Replace each amount with your own, then press Compare. Amounts you leave unchanged show as hollow dots, and their percentiles carry an asterisk.`, el('button', { type: 'button', class: 'plain', onclick: undo }, 'Undo and restore what I had'))] : [])); }
 
   // ---------- saving, off unless the box is ticked ----------
   let timer = null, savedAt = null, restored = false;
@@ -182,11 +192,11 @@
     if (state === 'ready') return go();
     waiting = go; say('Getting the survey data ready.'); load();
   }
-  function changed() { $('try-line').hidden = FIELDS.some(k => k !== 'ending' && inputs[k].value); keep(); if (compared && state === 'ready') { const now = JSON.stringify([readForm(), same.checked]) !== compared; if (now) say('Entries changed. Press Compare to update the results.'); } }
+  function changed() { drawCounts(); $('try-line').hidden = FIELDS.some(k => k !== 'ending' && inputs[k].value); keep(); if (compared && state === 'ready') { const now = JSON.stringify([readForm(), same.checked]) !== compared; if (now) say('Entries changed. Press Compare to update the results.'); } }
   $('form').addEventListener('submit', e => { e.preventDefault(); compare(); });
   $('form').addEventListener('input', e => { if (e.target === save) return; const k = e.target.id.slice(2); if (e.target.id && $('x-' + k)) problem(k); changed(); });
   $('form').addEventListener('focusin', load, { once: true });
-  $('try').addEventListener('click', () => { writeForm(FAMILY); $('own').open = true; changed(); compare(); });
+  $('try').addEventListener('click', () => { writeForm(FAMILY); $('own').open = $('spent').open = true; changed(); compare(); });
 
   // ---------- results ----------
   const part = {};
@@ -240,6 +250,16 @@
   }
   const keyList = ex => el('ul', { class: 'keys' }, [['bar', 'Middle half'], ['line', '10th to 90th percentile'], ['mid', 'Middle'], ['you', 'You'], ...(ex ? [['ex', 'Amount from the example budget']] : [])].map(([c, t]) => el('li', {}, el('b', { class: 'k-' + c }), t)));
 
+  // Why dots are missing, and what to do about it. Nothing when every category has an amount.
+  function spendingHint(share, drop) {
+    const hint = (...k) => [el('p', { class: 'hint' }, ...k)], go = t => el('button', { type: 'button', class: 'link', onclick: addSpending }, t);
+    if (drop && CATS.some(k => inputs[k].value.trim() !== '')) return hint('Your own amounts are back in the form. Press Compare to see where they fall.');
+    const blank = drop ? CATS : CATS.filter((k, c) => !shown.set && asked.spend[c] === null), see = share ? 'your percentages' : 'your total';
+    if (!blank.length) return [];
+    if (blank.length === 12) return hint('These are the usual ranges for households like yours. ', go('Add your spending'), ' to see where you fall. Not sure what you spend? Start from an ', el('a', { href: '#r-budgets' }, 'example budget'), ' and edit it.');
+    return hint(go(blank.length === 1 ? 'Fill in the last category' : `Fill in the other ${blank.length} categories`), blank.length === 1 ? ` (${LAB[blank[0]].toLowerCase()})` : '', ` to see ${see}.`);
+  }
+
   function drawSpending() {
     const a = answers.spending; part.spending.classList.remove('old');
     if (a.error) { part.spendHead.replaceChildren(el('h2', {}, 'Spending')); part.spending.replaceChildren(el('p', { class: 'warn' }, a.error)); part.budgets.replaceChildren(); part.care.replaceChildren(); return; }
@@ -255,8 +275,8 @@
     const ticks = share ? [0, 20, 40, 60, 80, 100].filter(t => t <= max).map(t => [t, t + '%']) : [[100, '≤ $100'], [1000, '$1k'], [10000, '$10k'], [100000, '$100k'], [1e6, '$1M'], [1e7, '$10M'], [1e8, '$100M']].filter(t => t[0] <= max);
     part.spendHead.replaceChildren(el('h2', {}, s.givenHousing ? 'Spending, among similar households paying about your housing cost' : 'Spending'),
       ...(s.weak ? [weakNote(`Few surveyed households resemble yours (about ${Math.round(s.effect)} after weighting), so percentiles are hidden and the ranges are rough.`)] : []));
-    part.spending.replaceChildren(keyList(!drop && ex.length), ranges(rows, scale, ticks, fmt, { title: 'Spending', you: share ? 'You, share of total' : 'You, per year', rank: 'Your percentile' }),
-      el('p', { class: 'note' }, share ? "Percentages are of each household's own total, so the middle values do not add to 100." + (rows.some(q => q.r.yours === null) ? ' Your own percentages appear once every category is filled in.' : '') : 'Each step on the scale multiplies dollars.', stars ? ' * Uses example amounts.' : ''));
+    part.spending.replaceChildren(...spendingHint(share, drop), keyList(!drop && ex.length), ranges(rows, scale, ticks, fmt, { title: 'Spending', you: share ? 'You, share of total' : 'You, per year', rank: 'Your percentile' }),
+      el('p', { class: 'note' }, share ? "Percentages are of each household's own total, so the middle values do not add to 100." : 'Each step on the scale multiplies dollars.', stars ? ' * Uses example amounts.' : ''));
     const B = s.budgets.map(b => { const t = b.reduce((x, y) => x + y, 0); return { v: share ? b.map(v => 100 * v / t) : b, t }; }), three = f => B.map(b => el('td', {}, f(b)));
     part.budgets.replaceChildren(el('table', { class: 'budgets' }, el('thead', {}, el('tr', {}, el('th', {}, ''), ['Lower', 'Middle', 'Higher'].map(t => el('th', { scope: 'col' }, t)))), el('tbody', {}, CATS.map((k, c) => el('tr', {}, el('th', { scope: 'row' }, LAB[k]), three(b => fmt(b.v[c])))),
       el('tr', { class: 'sum' }, el('th', { scope: 'row' }, share ? 'Total in dollars' : 'Total'), three(b => usd(b.t))), el('tr', {}, el('th', {}), [0, 1, 2].map(j => el('td', {}, el('button', { type: 'button', class: 'plain', id: 'fill' + (j + 1), 'aria-label': `Use the ${['lower', 'middle', 'higher'][j]} budget`, onclick: () => fill(j) }, ['Use lower', 'Use middle', 'Use higher'][j])))))));
@@ -288,7 +308,7 @@
 
   // ---------- start ----------
   drawStart();
-  try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.entries) { writeForm(v.entries); filled = v.filled || null; savedAt = v.at; restored = true; save.checked = true; drawFilled(); $('own').open = Object.keys(OWN).some(k => inputs[k].value !== ''); changedQuiet(); } } catch (e) { /* storage blocked or empty */ }
-  drawSaved();
+  try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.entries) { writeForm(v.entries); filled = v.filled || null; savedAt = v.at; restored = true; save.checked = true; drawFilled(); $('own').open = Object.keys(OWN).some(k => inputs[k].value !== ''); $('spent').open = CATS.some(k => inputs[k].value !== ''); changedQuiet(); } } catch (e) { /* storage blocked or empty */ }
+  drawSaved(); drawCounts();
   function changedQuiet() { $('try-line').hidden = FIELDS.some(k => k !== 'ending' && inputs[k].value); }
 })();
