@@ -160,6 +160,7 @@ Error is measured by quantile loss, a proper scoring rule ([Gneiting and Raftery
 |---|---|
 | `R/` | Loading, prices, models, scoring and answers |
 | `app/` | The page |
+| `web/` | [The browser version](web/README.md): the same comparison with no R and no server, not yet published |
 | `data-raw/` | Build, test and chart scripts |
 | `docs/` | [Methods](docs/methods.md), [model in equations](docs/model.md), [spending results](docs/results.md), [BLS check](docs/reproduction-2024.md), [net worth](docs/wealth.md), and result tables |
 | `private/` | Your saved entries, never committed |

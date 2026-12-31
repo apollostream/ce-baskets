@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="See where your income, spending, debts and net worth fall among American households like yours. Everything you type stays in your browser.">
+<title>Compare my household</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#form">Skip to the form</a>
+<header>
+  <h1>How does your household compare with ones like it?</h1>
+  <p class="lead">See where your income, spending, debts and net worth fall among similar American households. What you type stays in your browser. <a href="#privacy">How that works</a></p>
+  <section class="demo" aria-labelledby="demo-title">
+    <h2 id="demo-title">First, a puzzle: is this family doing well?</h2>
+    <p>A fictional California family of three rents their home, earns $110,000 a year and has a net worth of $69,800. Line up 100 families from the least net worth to the most, and see where they stand among:</p>
+    <div class="choices" id="demo-choices" role="radiogroup" aria-label="Compare this family with"></div>
+    <div class="street" id="demo-street"></div>
+    <p class="say" id="demo-say" aria-live="polite"></p>
+  </section>
+</header>
+<noscript><p class="warn wrap">This page does its calculations in your browser, so it needs JavaScript.</p></noscript>
+<main>
+  <form id="form" autocomplete="off" novalidate>
+    <h2>Your household</h2>
+    <p class="note" id="try-line">Fill this in, or <button type="button" class="link" id="try">try it with the family above</button>.</p>
+    <div id="f-household"></div>
+    <h2>What you spent</h2>
+    <div id="f-spent"></div>
+    <details class="own" id="own"><summary>What you own and owe (optional)</summary><div id="f-own"></div></details>
+    <div id="f-end"></div>
+  </form>
+  <div id="results" tabindex="-1" aria-label="Your comparison"></div>
+</main>
+<footer>
+  <section id="privacy">
+    <h2>How your privacy is protected</h2>
+    <p>Nothing you type is sent anywhere. The page downloads the survey data, about 7 MB, and does the calculations on your device.</p>
+    <ul>
+      <li>There are no accounts, cookies, advertising or visitor tracking.</li>
+      <li>The page tells your browser to refuse connections to any other website.</li>
+      <li>Once the data has downloaded, you can turn off your internet connection and it still works.</li>
+      <li>Your entries disappear when you close the page, unless you tick the box to save them. Saved entries stay in this browser, unencrypted, so don't save them on a shared computer.</li>
+      <li>The company that hosts this page can see that someone visited, as with any website. It can't see what you type.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Where the numbers come from</h2>
+    <p>Income and spending: U.S. Bureau of Labor Statistics, Consumer Expenditure Interview Survey microdata, 2021 to 2025. Debts and net worth: Board of Governors of the Federal Reserve System, 2025 Survey of Consumer Finances. Local prices: U.S. Bureau of Economic Analysis, regional price parities. Price changes over time: Bureau of Labor Statistics, Consumer Price Index.</p>
+    <p>None of these agencies has reviewed or endorsed this page. The <a href="https://github.com/apollostream/ce-baskets#readme">project page</a> has the accuracy tests, and the <a href="https://github.com/apollostream/ce-baskets/blob/main/docs/model.md">model page</a> has the equations.</p>
+    <p>This is information about what other households do, not financial advice.</p>
+  </section>
+</footer>
+</body>
+</html>
