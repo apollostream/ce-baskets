@@ -46,7 +46,7 @@ Other controls:
 - **Similar / All** switches, for income and for net worth: match on a trait, or ignore it.
 - **Dollars / Percent of total spending.**
 - **Use lower, middle or higher:** fills the form with an example budget as a starting point. Example amounts show as hollow dots, and percentiles that use them carry an asterisk.
-- **Save my entries on this computer:** saves to `private/`, unencrypted, readable only by your account and never committed to git.
+- **Save my entries in this browser:** off unless you tick it. Entries stay in that browser, unencrypted, until you press **Delete saved entries**, so don't save them on a shared computer. (The R version saves to a file in `private/` instead, which is never committed to git.)
 
 ## Reading the results
 
