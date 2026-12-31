@@ -23,3 +23,9 @@ test_that("the housing option needs a housing entry and counts real households",
 })
 test_that("income is not ranked against households of another age", expect_true(answer(modifyList(h, list(tenure = "owned", age = 25, size = 1, earners = 1)), list(), m, cpi, n = 200, reps = 0)$income$weak))
 test_that("phone prices temper the utilities index", { f <- period_factor(cpi, 2026, 11)[["utilities"]]; g <- period_factor(cpi, 2026, 11, phone)[["utilities"]]; expect_gt(g, f); expect_lt(g, 1.05) })
+test_that("shares need a full budget and are ranked as shares", {
+  full <- as.list(a0$spending$p50[1:12] + 1); names(full) <- CATS
+  a <- answer(h, full, m, cpi, n = 1000, reps = 0); expect_equal(sum(a$shares$yours), 100); expect_false(anyNA(a$shares$percentile)); expect_true(all(a$shares$p90 <= 100))
+  b <- answer(h, full[-1], m, cpi, n = 1000, reps = 0); expect_true(all(is.na(b$shares$yours))); expect_equal(b$spending$percentile[2:12], a$spending$percentile[2:12])
+  expect_equal(unname(rowSums(a$baskets[, CATS])), unname(a$baskets[, "total"]))
+})
