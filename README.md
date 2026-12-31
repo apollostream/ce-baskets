@@ -6,6 +6,10 @@ National averages can't answer that. They mix renters with owners, retirees with
 
 **[Open the page](https://apollostream.github.io/ce-baskets/)** in any recent browser. There is nothing to install.
 
+**[Watch the film](https://youtu.be/SHuCsplsJK8)** (3 minutes): why the answer depends on whom you compare with.
+
+[![The film "Compared with whom?": one lit house among many at night](docs/figures/film.jpg)](https://youtu.be/SHuCsplsJK8)
+
 ![The comparison page: entries on the left; income percentile and spending ranges on the right](docs/figures/page-spending.png)
 
 *A fictional household: a California family of three who rent, with $110,000 of income.*

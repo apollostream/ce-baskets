@@ -1,6 +1,6 @@
 # The film: "Compared with whom?"
 
-A film of about three minutes about why a household should be compared with similar households, and about the [browser page](https://apollostream.github.io/ce-baskets/) that does it. Conceived by Michael L. Thompson; written, drawn, scored and voiced by Claude.
+A film of about three minutes about why a household should be compared with similar households, and about the [browser page](https://apollostream.github.io/ce-baskets/) that does it. Conceived by Michael L. Thompson; written, drawn, scored and voiced by Claude. [Watch it on YouTube](https://youtu.be/SHuCsplsJK8).
 
 ## What is real in it
 
