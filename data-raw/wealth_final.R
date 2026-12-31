@@ -1,4 +1,5 @@
 # One-time test on the 20% of families set aside. Refuses to run twice.
+# Rerun once on 2026-12-31: total assets had loaded in a wrong number format. The method was not changed.
 source("R/scales.R"); source("R/score.R"); source("R/wealth.R"); library(parallel); OUT <- "data/derived/wealth_test.rds"; if (file.exists(OUT)) stop("the test has already been run")
 x <- readRDS("data/derived/scf.rds"); H <- readRDS("data/derived/scf_holdout.rds"); d <- x$d; X <- w_traits(d); Y <- w_scale(as.matrix(d[, ..W_ALL])); fams <- unique(d$fam)
 tr <- which(!d$fam %in% H); te <- which(d$fam %in% H); Xt <- X[tr]; Yt <- Y[tr, ]; wt <- d$w[tr]; ft <- d$fam[tr]; stopifnot(!any(ft %in% d$fam[te]))
