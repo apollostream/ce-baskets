@@ -25,6 +25,7 @@ ord <- function(p) { p <- round(p); paste0(p, if (p %% 100 %in% 11:13) "th" else
 ui <- fluidPage(tags$head(tags$title("Compare my household"), tags$style(HTML("
  body{font:16px/1.5 system-ui,sans-serif;color:#1d2733;background:#fff;max-width:1240px;margin:auto} h1{font-size:28px;margin:22px 0 4px} h2{font-size:20px;margin:26px 0 8px}
  .note{color:#536170;font-size:14px} .help-block{font-size:13px;color:#536170;margin:-10px 0 10px} .warn{background:#fff4dc;border-left:4px solid #b97900;padding:10px 14px;margin:12px 0}
+ .own{margin:22px 0} .own summary{background:#1c5d8f;color:#fff;font-size:19px;font-weight:700;padding:12px 14px;border-radius:4px;cursor:pointer;display:list-item;list-style-position:inside} .own summary:hover,.own summary:focus{background:#154a73} .own[open] summary{margin-bottom:12px}
  .big{font-size:18px;margin:6px 0} table{font-variant-numeric:tabular-nums} td,th{padding:5px 12px 5px 0!important} .btn-primary{background:#1c5d8f;border-color:#1c5d8f}"))),
  h1("Compare my household"), p(class = "note", "Your income, spending, debts and net worth next to American households like yours. Nothing you type leaves this computer."),
  sidebarLayout(sidebarPanel(width = 4,
@@ -36,7 +37,7 @@ ui <- fluidPage(tags$head(tags$title("Compare my household"), tags$style(HTML("
   fluidRow(column(6, numericInput("ey", "12 months ending: year", 2026, 2020, 2026)), column(6, numericInput("em", "Month (1-12)", 11, 1, 12))),
   h2("What you spent"), radioButtons("per", NULL, c("Yearly amounts" = 1, "Monthly amounts" = 12), inline = TRUE), p(class = "note", "Leave blank anything you don't know. Blank is not zero."),
   uiOutput("filled"), lapply(CATS, function(k) tagList(numericInput(k, LAB[[k]], NA, 0), span(class = "help-block", HELP[[k]]))),
-  tags$details(style = "margin:18px 0", tags$summary(style = "font-size:20px;cursor:pointer", "What you own and owe (optional)"), p(class = "note", "Balances today, not monthly or yearly amounts. Leave blank anything you don't know; enter 0 for none. Net worth needs every box."),
+  tags$details(class = "own", tags$summary("What you own and owe (optional)"), p(class = "note", "Balances today, not monthly or yearly amounts. Leave blank anything you don't know; enter 0 for none. Net worth needs every box."),
    lapply(OWN, function(k) tagList(if (k == "a_home") h4("Own"), if (k == "d_home") h4("Owe"), numericInput(k, WLAB[[k]], NA, 0), span(class = "help-block", WHELP[[k]]))), actionButton("zeros", "Set blank boxes here to 0")),
   checkboxInput("gh", "Compare only with households paying about what I pay for housing", FALSE), actionButton("go", "Compare", class = "btn-primary"), checkboxInput("save", "Save my entries on this computer", FALSE)),
  mainPanel(width = 8, uiOutput("res")))) 
