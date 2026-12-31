@@ -2,7 +2,7 @@
     render.py stills 4,20.5 DIR      render.py part FROM TO OUT.mkv FPS SCALE     moments OUT.json     (frames FROM to TO, not including TO)"""
 import os, subprocess, sys
 from playwright.sync_api import sync_playwright
-URL = "http://127.0.0.1:7795/video/film.html"
+URL = "http://127.0.0.1:" + os.environ.get("FILM_PORT", "7795") + "/video/film.html"
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--disable-gpu-vsync"]); mode = sys.argv[1]; scale = float(sys.argv[6]) if mode == "part" else float(os.environ.get("SCALE", ".5"))
     g = b.new_context(viewport={"width": 1920, "height": 1080}, device_scale_factor=1).new_page(); g.on("pageerror", lambda e: print("PAGE ERROR", e, flush=True)); g.on("console", lambda m: print(m.text, flush=True)); g.goto(URL); g.evaluate("window.ready")

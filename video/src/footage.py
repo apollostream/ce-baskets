@@ -1,9 +1,9 @@
 """The real page, in the states the film shows, at three times size. Needs ./start_web.sh. The family is fictional."""
 import json, os
 from playwright.sync_api import sync_playwright
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "out", "app"); boxes = {}; typed = []
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "out", "app"); boxes = {}; typed = []; os.makedirs(OUT, exist_ok=True)
 with sync_playwright() as p:
-    b = p.chromium.launch(); g = b.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=2.5, reduced_motion="reduce").new_page(); g.goto("http://127.0.0.1:7790"); g.wait_for_timeout(500)
+    b = p.chromium.launch(); g = b.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=2.5, reduced_motion="reduce").new_page(); g.goto("http://127.0.0.1:" + os.environ.get("CE_WEB_PORT", "7790")); g.wait_for_timeout(500)
     rect = lambda s: g.evaluate("s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top + scrollY, r.width, r.height]; }", s)
     top = rect("main")[1] - 24
     def shot(name, h, y=None): g.evaluate("document.activeElement.blur()"); y0 = top if y is None else y; g.screenshot(path=f"{OUT}/{name}.png", full_page=True, clip={"x": 0, "y": y0, "width": 1280, "height": h})

@@ -7,7 +7,7 @@ from chatterbox.tts import ChatterboxTTS
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "..", "out", "voice", "takes")
 REF = os.path.join(os.environ["WR"], "out", "vo6", "raw", "reference_narrator.wav")
 only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
-seeds = [int(a) for a in sys.argv[1:] if a.isdigit()]; torch.set_num_threads(int(os.environ.get("THREADS", "4")))
+os.makedirs(OUT, exist_ok=True); seeds = [int(a) for a in sys.argv[1:] if a.isdigit()]; torch.set_num_threads(int(os.environ.get("THREADS", "4")))
 model = ChatterboxTTS.from_pretrained(device="cpu")
 for seed in seeds:
     for l in json.load(open(os.path.join(HERE, "narration.json")))["lines"]:
