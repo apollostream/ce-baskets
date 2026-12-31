@@ -111,7 +111,7 @@ server <- function(input, output, session) {
     tags$li("Dollars are adjusted for general inflation since 2025, not for changes in house or stock prices."),
     tags$li("Traditional pensions and future Social Security are not counted. Percentiles are least reliable for low incomes."))) })
  wsc <- function(v) asinh(v / 1000)
- output$wplot <- renderPlot({ r <- wealth()$table; r$lab <- factor(WLAB[r$item], rev(WLAB[W_ALL])); r$zero <- r$p75 == 0 & r$p25 == 0; d <- r[!r$zero, ]; b <- c(-1e5, -1e4, -1e3, 0, 1e3, 1e4, 1e5, 1e6, 1e7)
+ output$wplot <- renderPlot({ r <- wealth()$table; r$lab <- factor(WLAB[r$item], rev(WLAB[W_ALL])); r$zero <- r$p75 == 0 & r$p25 == 0 & (is.na(r$yours) | r$yours == 0); d <- r[!r$zero, ]; b <- c(-1e5, -1e4, -1e3, 0, 1e3, 1e4, 1e5, 1e6, 1e7)
   p <- ggplot(d, aes(y = lab)) + geom_linerange(aes(xmin = wsc(p10), xmax = wsc(p90)), color = "#8fa3b5", linewidth = .8) + geom_linerange(aes(xmin = wsc(p25), xmax = wsc(p75)), color = "#9cc3de", linewidth = 6) + geom_point(aes(x = wsc(p50)), shape = 124, size = 6, color = "#1c5d8f") +
    scale_y_discrete(limits = levels(r$lab)) + scale_x_continuous(breaks = wsc(b), labels = c("-$100k", "-$10k", "-$1k", "$0", "$1k", "$10k", "$100k", "$1M", "$10M"), minor_breaks = NULL) + labs(x = NULL, y = NULL) + theme_minimal(base_size = 15) + theme(panel.grid.major.y = element_blank(), axis.text = element_text(color = "#1d2733"))
   if (any(r$zero)) p <- p + geom_text(data = r[r$zero, ], aes(x = .35, label = sprintf("%d%% of these families had none", round(100 - any))), hjust = 0, color = "#536170", size = 4.4)
@@ -122,7 +122,7 @@ server <- function(input, output, session) {
  output$key <- renderUI(p(class = "note", "Bar: the middle half of households like yours. Line: 10th to 90th percentile. Tick: the middle household. Dot: you.", if (length(cur()$examples)) "Hollow dot: an amount from the example budget.", if (identical(input$unit, "pct"))
    paste("Percentages are of each household's own total, so the middle values do not add to 100.", if (anyNA(cur()$shares$yours)) "Your own percentages appear once every category is filled in.") else "Each step on the scale multiplies dollars."))
  view <- reactive({ a <- cur(); p <- identical(input$unit, "pct"); r <- if (p) a$shares else a$spending; r$example <- r$item %in% a$examples | (length(a$examples) == 12 & r$item %in% c("total", "total_ex_vehicles")); r$partly <- length(a$examples) > 0 & (p | r$item %in% c("total", "total_ex_vehicles")); list(r = r, p = p, f = if (p) pct else usd) })
- output$plot <- renderPlot({ v <- view(); r <- v$r; r$lab <- factor(LAB[r$item], rev(LAB[r$item])); lo <- if (v$p) 0 else 100; f <- function(x) pmax(x, lo); r$zero <- r$p75 <= 0
+ output$plot <- renderPlot({ v <- view(); r <- v$r; r$lab <- factor(LAB[r$item], rev(LAB[r$item])); lo <- if (v$p) 0 else 100; f <- function(x) pmax(x, lo); r$zero <- r$p75 <= 0 & (is.na(r$yours) | r$yours <= 0) # text only where no dot would cover it
   d <- r[!r$zero, ]; p <- ggplot(d, aes(y = lab)) + geom_linerange(aes(xmin = f(p10), xmax = f(p90)), color = "#8fa3b5", linewidth = .8) + geom_linerange(aes(xmin = f(p25), xmax = f(p75)), color = "#9cc3de", linewidth = 6) +
    geom_point(aes(x = f(p50)), shape = 124, size = 6, color = "#1c5d8f") + scale_y_discrete(limits = levels(r$lab)) +
    (if (v$p) scale_x_continuous(labels = function(x) paste0(x, "%"), limits = c(0, NA)) else scale_x_log10(breaks = c(100, 300, 1000, 3000, 10000, 30000, 100000, 300000), labels = function(x) ifelse(x <= lo, "$100 or less", usd(x)))) +
