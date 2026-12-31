@@ -4,7 +4,7 @@ suppressPackageStartupMessages({library(shiny); library(ggplot2)})
 for (f in c("run_models", "model_joint", "compare", "answer", "wealth")) source(file.path(root, "R", paste0(f, ".R")))
 MODEL <- readRDS(file.path(root, "data/derived/model.rds")); CPI <- load_cpi(file.path(root, "data/prices")); PHONE <- load_phone(file.path(root, "data/prices"))
 WEALTH <- readRDS(file.path(root, "data/derived/wealth.rds")); OWN <- c(W_ASSETS, W_DEBTS)
-ENTRY <- file.path(root, "private", "entries.rds")
+ENTRY <- Sys.getenv("CE_ENTRY", file.path(root, "private", "entries.rds")) # CE_ENTRY: used by tests only
 LAB <- c(food_home = "Groceries", food_away = "Dining out", housing = "Housing payment", utilities = "Utilities and phone", vehicles = "Vehicle purchases",
   transport_other = "Other transportation", health = "Healthcare", entertainment = "Entertainment", clothing_care = "Clothing and personal care",
   education_childcare = "Education and childcare", contributions = "Gifts and donations", other = "Everything else", total = "Total", total_ex_vehicles = "Total without vehicle purchases", income = "Income before taxes")
@@ -44,11 +44,25 @@ ui <- fluidPage(tags$head(tags$title("Compare my household"), tags$style(HTML("
   uiOutput("filled"), lapply(CATS, function(k) tagList(numericInput(k, LAB[[k]], NA, 0), span(class = "help-block", HELP[[k]]))),
   tags$details(class = "own", tags$summary("What you own and owe (optional)"), p(class = "note", "Balances today, not monthly or yearly amounts. Leave blank anything you don't know; enter 0 for none. Net worth needs every box."),
    lapply(OWN, function(k) tagList(if (k == "a_home") h4("Own"), if (k == "d_home") h4("Owe"), numericInput(k, WLAB[[k]], NA, 0), span(class = "help-block", WHELP[[k]]))), actionButton("zeros", "Set blank boxes here to 0")),
-  checkboxInput("gh", "Compare only with households paying about what I pay for housing", FALSE), actionButton("go", "Compare", class = "btn-primary"), checkboxInput("save", "Save my entries on this computer", FALSE)),
+  checkboxInput("gh", "Compare only with households paying about what I pay for housing", FALSE), actionButton("go", "Compare", class = "btn-primary"), checkboxInput("save", "Save my entries on this computer", FALSE), uiOutput("saved")),
  mainPanel(width = 8, uiOutput("res")))) 
 server <- function(input, output, session) {
- if (file.exists(ENTRY)) { e <- readRDS(ENTRY); for (k in names(e)) if (is.numeric(e[[k]])) updateNumericInput(session, k, value = e[[k]]) else if (is.logical(e[[k]])) updateCheckboxInput(session, k, value = e[[k]]) else if (k == "per") updateRadioButtons(session, k, selected = e[[k]]) else updateSelectInput(session, k, selected = e[[k]]) }
- filled <- reactiveVal(NULL) # amounts copied from an example budget, and what they replaced
+ KEYS <- c("income", "state", "tenure", "size", "kids", "age", "earners", "urban", "ey", "em", "per", CATS, OWN); opened <- Sys.time()
+ kept <- if (file.exists(ENTRY)) tryCatch(readRDS(ENTRY), error = function(e) NULL)
+ if (!is.null(kept)) { e <- kept$entries; for (k in intersect(KEYS, names(e))) if (k == "per") updateRadioButtons(session, k, selected = e[[k]]) else if (k == "urban") updateCheckboxInput(session, k, value = e[[k]]) else if (k %in% c("state", "tenure")) updateSelectInput(session, k, selected = e[[k]]) else updateNumericInput(session, k, value = e[[k]])
+  updateCheckboxInput(session, "save", value = TRUE) }
+ filled <- reactiveVal(kept$filled) # amounts copied from an example budget, and what they replaced
+ # While the box is ticked, every change is saved about a second later, whether or not Compare is pressed.
+ saved <- reactiveVal(if (!is.null(kept)) list(ok = TRUE, at = file.mtime(ENTRY), restored = TRUE))
+ now_in <- debounce(reactive(list(entries = setNames(lapply(KEYS, function(k) input[[k]]), KEYS), filled = filled())), 1000)
+ observe({ v <- now_in(); if (!isTRUE(input$save)) return()
+  if (!is.null(kept) && difftime(Sys.time(), opened, units = "secs") < 3) return(invalidateLater(3000)) # let the restored values arrive first
+  ok <- tryCatch({ t <- tempfile(tmpdir = dirname(ENTRY)); saveRDS(v, t); Sys.chmod(t, "600"); file.rename(t, ENTRY) }, error = function(e) FALSE, warning = function(w) FALSE)
+  saved(list(ok = ok, at = Sys.time(), restored = FALSE)) })
+ observeEvent(input$forget, { unlink(ENTRY); updateCheckboxInput(session, "save", value = FALSE); saved(list(ok = NA)) })
+ output$saved <- renderUI({ v <- saved(); if (is.null(v)) return(p(class = "note", "Not saved. Tick the box to save now and after every change."))
+  if (is.na(v$ok)) return(p(class = "note", "Saved entries deleted. What is on the page stays until you reload.")); if (!v$ok) return(div(class = "warn", "Could not save your entries."))
+  at <- format(v$at, "%b %e, %l:%M:%S %p"); tagList(p(class = "note", if (isTRUE(v$restored)) paste("Restored your entries saved", at) else if (isTRUE(input$save)) paste("Saved", at) else paste("Saving is off. Your last save is kept:", at)), actionButton("forget", "Delete saved entries")) })
  disp <- reactiveVal(NULL); before <- reactiveVal(NULL) # what the chart shows between Compare presses
  cur <- reactive(if (is.null(disp())) ans() else disp())
  observeEvent(input$go, { disp(NULL); before(NULL) }, priority = 10)
@@ -70,7 +84,6 @@ server <- function(input, output, session) {
   disp(without_examples(if (is.null(before())) ans() else before())); before(NULL) } })
  output$filled <- renderUI({ f <- filled(); if (!is.null(f)) div(class = "warn", sprintf("Filled with the %s example budget. Replace each amount with your own, then press Compare. Amounts you leave unchanged show as hollow dots, and their percentiles carry an asterisk.", f$name), br(), actionButton("undo", "Undo and restore what I had")) })
  ans <- eventReactive(input$go, { validate(need(!is.na(input$income), "Enter your household income."), need(isTRUE(input$size > input$kids), "People must be more than the number under 18."), need(isTRUE(input$em %in% 1:12), "Month must be 1 to 12."))
-  ks <- c("income","state","tenure","size","kids","age","earners","urban","ey","em","per",CATS,OWN); if (input$save) { saveRDS(setNames(lapply(ks, function(k) if (k %in% CATS && is_example(k)) NA_real_ else input[[k]]), ks), ENTRY); Sys.chmod(ENTRY, "600") }
   sp <- setNames(lapply(CATS, function(k) input[[k]] * if (k == "vehicles") 1 else as.numeric(input$per)), CATS)
   ex <- CATS[vapply(CATS, is_example, TRUE)]
   h <- list(income = input$income, size = input$size, kids = input$kids, age = input$age, earners = input$earners, tenure = input$tenure, state = input$state, urban = input$urban, end_year = input$ey, end_month = input$em)
