@@ -1,6 +1,6 @@
 # The film: "Compared with whom?"
 
-A film of just under three minutes about why a household should be compared with similar households, and about the [browser page](https://apollostream.github.io/ce-baskets/) that does it. Conceived by Michael L. Thompson; written, drawn, scored and voiced by Claude.
+A film of about three minutes about why a household should be compared with similar households, and about the [browser page](https://apollostream.github.io/ce-baskets/) that does it. Conceived by Michael L. Thompson; written, drawn, scored and voiced by Claude.
 
 ## What is real in it
 
@@ -10,7 +10,7 @@ A film of just under three minutes about why a household should be compared with
 | 32nd, 77th, 57th | The app's own answers for the same family among all families (32, give or take 1), all renters (77, give or take 3) and the 103 most similar families (57, give or take 11) |
 | $110,000 and $75,100 | The example family's yearly income before taxes and its total spending, as entered in the app. Income tax is not part of spending, so the difference is not what the family saves |
 | 720 trees | The fitted model: each fork is a split, each tip a leaf. Three are drawn large. They belong to the spending model; the net worth ranks do not use them |
-| $60,000 a year | The app's range of yearly spending for a 25-year-old who rents alone in Ohio on $40,000 (the middle 80% is $23,415 to $58,256), and for a family of four in Texas with a mortgage on $140,000 ($61,271 to $146,386) |
+| $75,100 a year: 97th, 44th, 8th | Where the example family's total spending falls among households like three: a 25-year-old who rents alone in Ohio on $40,000 (97, give or take 4), the family itself (44, give or take 10), and a family of four in California with a mortgage on $200,000 (8, give or take 4). The middle 80% of each: $23,415 to $58,256; $54,029 to $123,359; $77,971 to $180,702 |
 | The page | Pictures of the real page with the example family entered |
 
 The family is fictional. The voice is synthetic.

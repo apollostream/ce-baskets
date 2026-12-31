@@ -6,7 +6,7 @@ import numpy as np, soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "..", "out"); SR = 48000
 LINES = json.load(open(os.path.join(HERE, "narration.json")))["lines"]
 # Silence before each line, in seconds.
-GAP = dict(n01=3.4, n02=.75, n02b=.9, n03=1.0, n04=1.5, n05=4.6, n06=.9, n07=1.4, n08=2.3, n09=1.2, n10=2.4, n11=2.0, n12=3.1, n13=1.8, n14=.8, n15=1.3, n16=2.0, n17=1.9, n18=1.2, n19=1.9, n21=2.1, n22=1.9)
+GAP = dict(n01=3.4, n02=.75, n02b=.9, n03=1.0, n04=1.5, n05=4.6, n06=.9, n07=1.4, n08=2.3, n09=1.2, n10=2.4, n11=2.0, n12=3.1, n13=2.7, n14=.8, n15=1.3, n16=2.0, n17=1.9, n18=1.2, n19=1.9, n21=2.1, n22=1.9)
 TAIL = 13.6
 CHOSEN = json.load(open(os.path.join(HERE, "takes.json"))) if os.path.exists(os.path.join(HERE, "takes.json")) else {}
 NUM = {"4360": "four thousand three hundred and sixty", "110000": "a hundred and ten thousand", "75000": "seventy five thousand", "cashflow": "cash flow", "69800": "sixty nine thousand eight hundred", "35000": "thirty five thousand", "91000": "ninety one thousand", "60000": "sixty thousand", "720": "seven hundred and twenty", "7800": "seventy eight hundred", "32nd": "thirty second", "77th": "seventy seventh", "57th": "fifty seventh", "2": "two", "3": "three", "100": "a hundred"}

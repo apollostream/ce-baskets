@@ -99,89 +99,89 @@ Their money never changed.
 Only the comparison did.
 
 26
-00:01:32,307 --> 00:01:34,577
+00:01:32,394 --> 00:01:34,704
 Spending works the same way.
 
 27
-00:01:34,607 --> 00:01:37,417
-Sixty thousand dollars a year is a lot for one household,
+00:01:34,734 --> 00:01:38,244
+Our family's seventy-five thousand a year is close to the middle.
 
 28
-00:01:37,447 --> 00:01:39,311
-and lean for another.
+00:01:38,274 --> 00:01:41,358
+It would be a lot for one household, and lean for another.
 
 29
-00:01:40,526 --> 00:01:43,664
+00:01:43,472 --> 00:01:46,610
 So here's a page that asks the question properly.
 
 30
-00:01:43,801 --> 00:01:47,451
+00:01:46,747 --> 00:01:50,397
 Describe your household, and it finds the ones like yours.
 
 31
-00:01:47,481 --> 00:01:50,651
+00:01:50,427 --> 00:01:53,597
 Then it shows you where you fall: your income, your groceries,
 
 32
-00:01:50,681 --> 00:01:52,937
+00:01:53,627 --> 00:01:55,883
 your rent, your savings, your debts.
 
 33
-00:01:53,583 --> 00:01:57,093
+00:01:56,530 --> 00:02:00,040
 Each bar is the middle half of those households.
 
 34
-00:01:57,123 --> 00:01:58,735
+00:02:00,070 --> 00:02:01,681
 The dot is you.
 
 35
-00:02:00,361 --> 00:02:03,968
+00:02:03,308 --> 00:02:06,914
 Flip a switch, let the homeowners back in, and the answer changes.
 
 36
-00:02:05,264 --> 00:02:07,714
+00:02:08,211 --> 00:02:10,661
 It tells you how sure it is.
 
 37
-00:02:07,744 --> 00:02:10,594
+00:02:10,691 --> 00:02:13,541
 And when too few households are like yours, it warns you,
 
 38
-00:02:10,624 --> 00:02:12,337
+00:02:13,571 --> 00:02:15,283
 and hides the ranking.
 
 39
-00:02:13,119 --> 00:02:16,629
+00:02:16,066 --> 00:02:19,576
 And it's private. The survey data comes to you.
 
 40
-00:02:16,659 --> 00:02:19,250
+00:02:19,606 --> 00:02:22,197
 Your numbers never leave your browser.
 
 41
-00:02:20,526 --> 00:02:22,996
+00:02:23,472 --> 00:02:25,942
 Curious what's under the hood?
 
 42
-00:02:23,026 --> 00:02:26,316
+00:02:25,972 --> 00:02:29,262
 Rigorous probability theory, and surveys from the Bureau of Labor Statistics
 
 43
-00:02:26,346 --> 00:02:30,538
+00:02:29,292 --> 00:02:33,484
 and the Federal Reserve. It's all written down, if you'd like to look.
 
 44
-00:02:32,388 --> 00:02:36,218
+00:02:35,334 --> 00:02:39,164
 A percentile can't tell you what's wise, or what's enough.
 
 45
-00:02:36,248 --> 00:02:39,043
+00:02:39,194 --> 00:02:41,989
 But it can make sure you're looking at the right crowd.
 
 46
-00:02:40,480 --> 00:02:44,270
+00:02:43,427 --> 00:02:47,217
 So the next time someone tells you how you're doing ask them:
 
 47
-00:02:44,300 --> 00:02:45,580
+00:02:47,247 --> 00:02:48,526
 compared with whom?
