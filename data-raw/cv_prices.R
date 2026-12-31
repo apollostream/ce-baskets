@@ -1,0 +1,10 @@
+source("R/run_models.R"); tr <- load_split()$train; rw <- rpp_wide(load_rpp()); lp <- cat_logp(rw)
+print(round(estimate_theta(tr, lp, rw), 2))
+set <- list(plain = c("none","zero"), income_only_all = c("all","zero"), income_only_type = c("type","zero"),
+  full_all = c("all","one"), full_type = c("type","one"), est_all = c("all","est"), est_type = c("type","est"), clip_type = c("type","clip"), clip_all=c("all","clip"), spend_only_clip = c("none","clip"))
+S <- lapply(set, function(z) cv(tr, function(a, b) run_baseline(a, b, rw, z[1], z[2])))
+S$plain_match_price <- cv(tr, function(a, b) run_baseline(a, b, rw, "none", "zero", dw = replace(NB_W, "logp", 4)))
+saveRDS(S, "data/derived/cv_prices.rds"); W <- as.matrix(tr[, ..RW])
+out <- rbindlist(lapply(names(S), function(n) { t <- paired_test(S[[n]][, "main"], S$plain[, "main"], W); m <- wmean(S[[n]], tr$w)
+  data.table(setting = n, main = m[["main"]], vs_plain_pct = 100 * t$diff / wmean(S$plain, tr$w)[["main"]], t = t$diff / t$se, total = m[["total"]], housing = m[["housing"]], c80 = m[["c80_total"]], weak = m[["weak"]]) }))
+print(out[order(main)], digits = 4); fwrite(out, "docs/cv_prices.csv")
