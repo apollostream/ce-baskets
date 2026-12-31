@@ -6,7 +6,7 @@ National averages can't answer that. They mix renters with owners, retirees with
 
 **[Open the page](https://apollostream.github.io/ce-baskets/)** in any recent browser. There is nothing to install.
 
-![The comparison page: entries on the left; income percentile, spending chart and table on the right](docs/figures/page-spending.png)
+![The comparison page: entries on the left; income percentile and spending ranges on the right](docs/figures/page-spending.png)
 
 *A fictional household: a California family of three who rent, with $110,000 of income.*
 
@@ -57,7 +57,7 @@ Other controls:
 
 A percentile says what similar households do. It does not say what is affordable or wise.
 
-![The net worth and debt section, with a chart and table of assets and debts](docs/figures/page-wealth.png)
+![The net worth and debt section, with ranges for each kind of asset and debt](docs/figures/page-wealth.png)
 
 ## Why "similar" matters
 
