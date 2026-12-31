@@ -1,4 +1,5 @@
 # Joint models. Each returns, per target household, either weighted real households or
+suppressPackageStartupMessages(requireNamespace("ranger"))
 # simulated baskets. Location enters as a trait (log local price level).
 FEAT <- c("log_inc", "low", "log_size", "kids", "age", "earners", "owned", "renter", "urban", "logp")
 
