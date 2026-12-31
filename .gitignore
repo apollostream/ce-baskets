@@ -1,0 +1,9 @@
+data/raw/
+data/derived/
+private/
+.venv/
+__pycache__/
+*.zip
+.tools/
+.renv/
+*:Zone.Identifier
