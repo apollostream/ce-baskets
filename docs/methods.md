@@ -1,29 +1,86 @@
+[README](../README.md) · [Methods](methods.md) · [Spending results](results.md) · [BLS check](reproduction-2024.md) · [Net worth](wealth.md)
+
 # Methods
 
 **Question.** Among American households like this one, where do income, total spending and each category fall?
 
-**Data.** BLS Consumer Expenditure Interview microdata, 2021-2025; BEA state price parities; category CPI from the BLS API. The Diary is used only to reproduce published tables, because it samples different households.
+## Data and unit
 
-**Unit.** Households with four interviews, so 12 months of spending: 5,334 ending before 2024 and 2,552 ending in 2024, before dropping the 1% with no cash rent or in student housing. They are reweighted, by year, to match everyone interviewed on tenure, region, size, age and income. Owners are 72% of these households unweighted and 65% after, equal to the full sample.
+- **Spending and income:** [BLS Consumer Expenditure Interview microdata][pumd], 2021-2025. The Diary is used only to reproduce published tables, because it samples different households.
+- **Prices:** [BEA state price parities][rpp]; category price indexes from the BLS public API ([details](../data-raw/SOURCES.md)).
+- **Unit:** households with four interviews, so 12 months of spending. Short windows overstate differences between households, because many purchases are infrequent ([Coibion, Gorodnichenko and Koustas][coibion]).
+- **Count:** 5,334 households ending before 2024 and 2,552 ending in 2024, before dropping the 1% with no cash rent or in student housing.
+- **Weights:** these households are reweighted, by year, to match everyone interviewed on tenure, region, size, age and income. Owners are 72% of them unweighted and 65% after, equal to the full sample.
 
-**What matters for a fair comparison** (`docs/cv_ablate.csv`, training years; loss above the simple comparison without prices):
+Net worth uses a different survey; see [Net worth](wealth.md).
 
-- no matching, whole nation: 18.7% worse
-- tenure only: 13.2% worse
-- income only: 5.2% worse
-- income and tenure: 2.9% worse
-- plus size and children: 0.7% worse
-- plus age: the reference
-- plus local price level: 0.3% better overall, 3.1% better for housing
+## What makes a comparison fair
 
-**Local prices** (`docs/cv_prices.csv`). Matching households in similar-cost places worked best. Dividing income by a price index made predictions worse, for both BEA's all-items parity and a parity weighted by household type. State price levels are coarse, so this does not show that city-level costs are unimportant.
+Each bar shows how much worse the predictions get when fewer traits are matched, compared with matching on all of them. Using the whole nation is worst. For spending, income does most of the work.
 
-**Log scales** (`docs/cv_scale.csv`). Log household size beat plain size. Log income tied with plain dollars and with the inverse hyperbolic sine in the simple comparison, so it was kept as the default. Real income under $5,000 is a flagged group.
+![Extra prediction error when matching on fewer traits](figures/traits.png)
 
-**Models** (`docs/cv_models.csv`, training years, against the first baseline). Continuous Bayesian network 1.35% better; distributional forest 1.00% better; best discrete network 2.7% worse, with ranges too narrow. The network is a chain of ranger quantile forests in a fixed order; its arrows describe prediction, not cause. drf ignored its survey-weight option in a direct check, so weights were applied to its matches.
+*Cross-validation on the training years. Data: `cv_ablate.csv`, `wealth_cv.csv`.*
 
-**Percentiles.** Simulated from the network, fitted to all 2022-2024 households. Income is ranked by similar households without using income. Spending margins are two standard errors from 44 replicate weights with the trees held fixed, then doubled: an independent review refitted the trees for four household types and found errors about twice as large (median). The factor is approximate. Margins leave out the spread from imputed incomes and drawn states, which the design had promised. Percentiles are hidden below 100 effective similar households, about 15% of household types. With the housing option, that count includes only households paying about the same for housing. The income rank is also hidden when under 70% of the matches are within 15 years of age, or within one earner.
+## Local prices
 
-**Limits.** State-level prices; underreporting and weak top-income coverage; topcoded values; groceries include household supplies; education includes deposits to education savings accounts; campers and boats are in entertainment; phone prices are separated from other utilities only when converting to and from the user's dollars; no loan principal. No comparison with the Personal Finance Data or BiggerPockets tools was run.
+![Effect of three ways to use local prices](figures/prices.png)
 
-**Switching traits.** For income, and for net worth and debt, each trait can be set to "similar" or "all". "All" drops the trait from the matching, and everyone exactly as close as the last match is included, so setting every trait to "all" uses the whole sample. Accuracy was tested only with every trait set to "similar".
+*Data: `cv_prices.csv`.*
+
+- **Used:** match households in similar-cost places. It cut the error by 0.3% overall and 3.1% for housing.
+- **Rejected:** dividing income by a price index made predictions worse, for BEA's all-items parity and for one weighted by household type.
+- **Caution:** state prices are coarse, so this does not show that city-level costs are unimportant. Price differences between places are especially large for low-income households ([Diamond and Moretti][diamond]).
+
+## Log scales
+
+![Household income on a plain scale and on a log scale](figures/log-income.png)
+
+*Income in 2024 dollars, above $5,000.*
+
+Incomes differ by multiples, so the distance between two households is measured on a log scale. Data: `cv_scale.csv`.
+
+- **Household size:** log beat plain size.
+- **Income:** log tied with plain dollars and with the inverse hyperbolic sine, so it was kept as the default.
+- **Very low income:** real income under $5,000 is a flagged group, because a log is misleading there.
+
+## The spending model
+
+![Four spending models compared: the continuous network has the lowest error](figures/models.png)
+
+*Cross-validation on the training years, against the first version of the nearest-household method. Data: `cv_models.csv`.*
+
+- **Continuous Bayesian network (used):** a chain of [quantile regression forests][qrf], fitted with [ranger][ranger] in a fixed order. Each category depends on the traits and on the categories before it. Its arrows describe prediction, not cause.
+- **[Distributional random forest][drf]:** close behind. It ignored its survey-weight option in a direct check, so weights were applied to its matches.
+- **Network with binned amounts** ([bnlearn][bnlearn]): worse, with ranges that were too narrow.
+
+## Percentiles and margins
+
+- **Percentiles** are simulated from the network, fitted to all 2022-2024 households.
+- **Income** is ranked among similar households, without using income to find them.
+- **Spending margins** are two standard errors from the [44 replicate weights][se], then doubled. An independent review refitted the trees for four household types and found errors about twice as large (median). The factor is approximate.
+- **Not in the margins:** the spread from imputed incomes and drawn states, which the design had promised.
+- **Hidden percentiles:** below 100 effective similar households, about 15% of household types. With the housing option, that count includes only households paying about the same for housing. The income rank is also hidden when under 70% of matches are within 15 years of age, or within one earner.
+
+## Switching traits
+
+For income, and for net worth and debt, each trait can be set to "similar" or "all". "All" drops the trait from the matching, and everyone exactly as close as the last match is included, so setting every trait to "all" uses the whole sample. Accuracy was tested only with every trait set to "similar".
+
+## Limits
+
+- State-level prices only.
+- Survey underreporting, weak coverage of top incomes, and topcoded values.
+- Groceries include household supplies; education includes deposits to education savings accounts; campers and boats are in entertainment.
+- Phone prices are separated from other utilities only when converting to and from the user's dollars.
+- Loan principal, income taxes and retirement saving are not in the total.
+- Results have not been compared with the Personal Finance Data or BiggerPockets tools.
+
+[pumd]: https://www.bls.gov/cex/pumd.htm
+[se]: https://www.bls.gov/cex/ce-standarderrors.htm
+[rpp]: https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area
+[coibion]: https://www.nber.org/papers/w23357
+[diamond]: https://www.nber.org/papers/w29533
+[qrf]: https://jmlr.org/papers/v7/meinshausen06a.html
+[ranger]: https://www.jstatsoft.org/article/view/v077i01
+[drf]: https://arxiv.org/abs/2005.14458
+[bnlearn]: https://www.jstatsoft.org/article/view/v035i03
