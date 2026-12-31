@@ -7,7 +7,7 @@ def serve(log, root=ROOT):
         def log_message(self, *a): pass
         def do_GET(self): log.append(self.path); super().do_GET()
     s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=root)); threading.Thread(target=s.serve_forever, daemon=True).start(); return s.server_port
-URL = f"http://127.0.0.1:{serve(LOG)}/"
+URL = os.environ.get("CE_PAGE") or f"http://127.0.0.1:{serve(LOG)}/" # CE_PAGE: test a published copy
 def ok(name, good, text=""):
     print("ok  " if good else "FAIL", name, text)
     if not good: bad.append(name)
@@ -72,11 +72,11 @@ def saving(b):
     g.click("text=Delete saved entries"); ok("deleted", g.evaluate(n) == 0 and not g.is_checked("text=Save my entries")); g.fill("#e-food_home", "1"); g.wait_for_timeout(900); g.reload(); ok("stays deleted", g.evaluate(n) == 0 and g.input_value("#e-income") == ""); ok("no errors", not g.errors, str(g.errors))
 
 def privacy(b):
-    start = len(LOG); other = []; port = serve(other, "/tmp"); g = page(b); asked = []; g.on("request", lambda r: asked.append((r.method, r.url, r.post_data)))
-    ok("data not downloaded until the form is used", not any("model" in p for p in LOG[start:])); sample(g); n = len(LOG); g.context.set_offline(True)
+    other = []; port = serve(other, "/tmp"); g = page(b); asked = []; g.on("request", lambda r: asked.append((r.method, r.url, r.post_data)))
+    ok("data not downloaded until the form is used", not g.evaluate("performance.getEntriesByType('resource').some(r => r.name.includes('model'))")); sample(g); n = len(asked); g.context.set_offline(True)
     g.fill("#e-income", "123457"); compare(g); g.check("input[name=wealth-age][value=all]"); g.click("#fill3"); compare(g); g.wait_for_timeout(500)
-    ok("works offline, no requests after the download", len(LOG) == n and "123,457" not in str(asked)); g.context.set_offline(False)
-    ok("only this site, reads only", all(m == "GET" and u.startswith((URL, "blob:" + URL)) and not d and "?" not in u for m, u, d in asked), str(len(asked)))
+    ok("works offline, no requests after the download", len(asked) == n and "123,457" not in str(asked)); g.context.set_offline(False)
+    ok("only this site, reads only", all(m == "GET" and u.startswith((URL, "blob:" + "/".join(URL.split("/")[:3]) + "/")) and not d and "?" not in u for m, u, d in asked), str([(m, u) for m, u, d in asked]))
     js = f"() => fetch('http://127.0.0.1:{port}/x', {{mode: 'no-cors'}}).then(() => 'sent', () => 'blocked')"
     ok("page cannot reach another site", g.evaluate(js) == "blocked"); ok("worker cannot reach another site", g.workers[0].evaluate(js) == "blocked"); ok("other site saw nothing", not other); ok("no cookies", not g.context.cookies())
     g = page(b); g.route("**/model.pack", lambda r: r.abort()); g.click("#try"); g.wait_for_function("() => /did not download/.test(document.querySelector('.status').textContent)"); g.unroute("**/model.pack"); g.click(".go"); done(g); ok("recovers from a failed download", bool(cell(g, "spending", "total", "you")))

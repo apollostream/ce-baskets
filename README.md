@@ -2,7 +2,9 @@
 
 **Where do our income, spending, debts and net worth fall among American households like ours?**
 
-National averages can't answer that. They mix renters with owners, retirees with young families, and $20,000 incomes with $500,000 incomes. This tool compares one household with similar ones, using federal survey microdata. It runs on your own computer, and nothing you type leaves it.
+National averages can't answer that. They mix renters with owners, retirees with young families, and $20,000 incomes with $500,000 incomes. This tool compares one household with similar ones, using federal survey microdata. It runs on your own device, and nothing you type leaves it.
+
+**[Open the page](https://apollostream.github.io/ce-baskets/)** in any recent browser. There is nothing to install.
 
 ![The comparison page: entries on the left; income percentile, spending chart and table on the right](docs/figures/page-spending.png)
 
@@ -11,6 +13,8 @@ National averages can't answer that. They mix renters with owners, retirees with
 **Contents:** [Quick start](#quick-start) · [Using the page](#using-the-page) · [Reading the results](#reading-the-results) · [Why "similar" matters](#why-similar-matters) · [How it works](#how-it-works) · [How accurate it is](#how-accurate-it-is) · [Limits](#limits) · [Rebuilding](#rebuilding-from-the-source-data) · [License](#license) · [Sources](#sources)
 
 ## Quick start
+
+Most people only need the [page](https://apollostream.github.io/ce-baskets/). To run the R version on your own computer:
 
 ```bash
 ./start.sh          # then open http://127.0.0.1:7788
@@ -160,7 +164,7 @@ Error is measured by quantile loss, a proper scoring rule ([Gneiting and Raftery
 |---|---|
 | `R/` | Loading, prices, models, scoring and answers |
 | `app/` | The page |
-| `web/` | [The browser version](web/README.md): the same comparison with no R and no server, not yet published |
+| `web/` | [The browser version](web/README.md): the same comparison calculated in the browser, and [published here](https://apollostream.github.io/ce-baskets/) |
 | `data-raw/` | Build, test and chart scripts |
 | `docs/` | [Methods](docs/methods.md), [model in equations](docs/model.md), [spending results](docs/results.md), [BLS check](docs/reproduction-2024.md), [net worth](docs/wealth.md), and result tables |
 | `private/` | Your saved entries, never committed |

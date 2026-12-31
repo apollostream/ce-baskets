@@ -1,10 +1,11 @@
 # The browser version
 
-The same comparison as the R app, as a plain web page. All calculations run in the visitor's browser. Not published yet.
+The same comparison as the R app, as a plain web page. All calculations run in the visitor's browser. Published at https://apollostream.github.io/ce-baskets/
 
 ```bash
 ./rs.sh data-raw/build_web.R      # pack the models and survey data into web/data/model.pack (7.1 MB, not in git)
 ./start_web.sh                    # then open http://127.0.0.1:7790
+./publish_web.sh                  # replace the published copy
 ```
 
 | File | Contents |
