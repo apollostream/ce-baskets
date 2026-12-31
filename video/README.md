@@ -17,7 +17,7 @@ The family is fictional. The voice is synthetic.
 
 ## Build it
 
-`out/` is not in git. `WR` is the folder `video/feature` of the "What Remains" project, which holds the orchestra sampler, the voice reference and two Python environments; without it the sound cannot be rebuilt. `PY` is a Python with playwright, Pillow and matplotlib.
+`out/` is not in git. `WR` is the folder [`video/feature`](https://github.com/apollostream/what-remains/tree/main/video/feature) of the [What Remains](https://github.com/apollostream/what-remains) project, which holds the orchestra sampler, the voice reference and two Python environments; without it the sound cannot be rebuilt. `PY` is a Python with playwright, Pillow and matplotlib.
 
 ```bash
 node video/src/data.js                                  # survey families and trees, from web/data/model.pack
@@ -39,5 +39,5 @@ video/build.sh                                          # every frame, then the 
 - Data: Board of Governors of the Federal Reserve System, Survey of Consumer Finances; U.S. Bureau of Labor Statistics, Consumer Expenditure Surveys and Consumer Price Index; U.S. Bureau of Economic Analysis, regional price parities; U.S. Census Bureau, 2020 centers of population and cartographic boundaries. None of these agencies has reviewed or endorsed the film.
 - Piano: Salamander Grand Piano V3 by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), adapted.
 - Other instruments: VSCO 2 Community Edition and Versilian Community Sample Library, Versilian Studios (CC0); University of Iowa Musical Instrument Samples, Lawrence Fritts.
-- Voice: [Chatterbox](https://github.com/resemble-ai/chatterbox), Resemble AI (MIT License), with the synthetic narrator of "What Remains" as its reference.
+- Voice: [Chatterbox](https://github.com/resemble-ai/chatterbox), Resemble AI (MIT License), with the synthetic narrator of [What Remains](https://github.com/apollostream/what-remains) as its reference.
 - Type: Public Sans (SIL Open Font License).
