@@ -4,6 +4,8 @@
 
 National averages can't answer that. They mix renters with owners, retirees with young families, and $20,000 incomes with $500,000 incomes. This tool compares one household with similar ones, using federal survey microdata. It runs on your own device, and nothing you type leaves it.
 
+**For households living in the United States, in U.S. dollars.** The comparison data are American surveys, so the results don't apply elsewhere.
+
 **[Open the page](https://apollostream.github.io/ce-baskets/)** in any recent browser. There is nothing to install.
 
 **[Watch the film](https://youtu.be/SHuCsplsJK8)** (3 minutes): why the answer depends on whom you compare with.
@@ -149,6 +151,7 @@ Error is measured by quantile loss, a proper scoring rule ([Gneiting and Raftery
 
 ## Limits
 
+- **United States only:** the households, the dollar amounts, the state prices and the pattern of spending (on health care, for example) are all American. For a household in another country, or an American household living abroad, the percentiles mean nothing. Covering another country would take that country's own survey data and newly fitted models.
 - **Location:** spending uses state prices, so San Francisco and Fresno look the same. The net worth file has no location at all.
 - **Margins are wide,** often ±10 points or more.
 - **Rare households** get no percentile: about 15% for spending and 8% for net worth.

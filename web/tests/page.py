@@ -59,7 +59,7 @@ def budgets(b):
     for per in ("1", "12"):
         g.check(f"input[name=per][value='{per}']"); g.click("#fill2"); marked = rows(g); ok("bar says example budget", g.inner_text("#n-spent") == "Example budget"); amounts = g.input_value("#e-food_home")
         ok("hollow dots and asterisks", g.locator("#r-spending .t-you.ex").count() >= 12 and all(r.endswith("*") for r in marked)); compare(g); ok(f"filled budget ranks as if typed (per {per})", rows(g) == marked, amounts)
-    g.check("text=Percent of total spending"); ok("percent view", "%" in cell(g, "spending", "housing", "you") and g.locator("#r-spending .rr[data-item]").count() == 12); g.check("text=Dollars")
+    g.check("text=Percent of total spending"); ok("percent view", "%" in cell(g, "spending", "housing", "you") and g.locator("#r-spending .rr[data-item]").count() == 12); g.check("text=/^Dollars$/")
     g.fill("#e-food_home", "801"); compare(g); r = rows(g); ok("edited amount loses its asterisk, totals keep it", not r[0].endswith("*") and r[1].endswith("*") and r[12].endswith("*"))
     g.click("text=Undo and restore"); ok("undo restores entries", g.input_value("#e-food_home") == "9600" and g.is_checked("input[name=per][value='1']")); r = rows(g); ok("note after undo", "Press Compare" in g.inner_text(".hint")); ok("undo clears example results", r[1] == "" and r[12] == "" and r[0] != "")
     compare(g); ok("back to the first answer", rows(g) == first); ok("no errors", not g.errors, str(g.errors))

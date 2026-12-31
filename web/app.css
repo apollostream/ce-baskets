@@ -12,6 +12,7 @@ p { margin: 0 0 10px; max-width: 72ch; }
 a { color: var(--teal); text-underline-offset: 2px; }
 ul { padding-left: 1.2em; margin: 8px 0; max-width: 76ch; } li { margin: 5px 0; }
 .lead { font-size: 1.15rem; max-width: 62ch; }
+.scope { max-width: 62ch; }
 .note, .help { color: var(--soft); font-size: .875rem; }
 .skip { position: absolute; left: -999px; } .skip:focus { left: 12px; top: 8px; background: #fff; padding: 6px 10px; z-index: 2; }
 :focus-visible { outline: 3px solid var(--you); outline-offset: 2px; }
