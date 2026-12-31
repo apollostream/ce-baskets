@@ -125,9 +125,10 @@ function sceneCrowd(t) {
   if (red < 1) { add(() => spark(GLOW.lamp, x - s * .1, y - s * .3, s * 1.25, .36 * (1 - red))); house(x, y, s, 1, { a: 1 - red }); } if (red > 0) ours(t, x, y, s, red, mv);
   // the first numbers
   const dim = 1 - ease((t - T.back) / .7), put = (s, y, a, size, w, col) => text(s, 1085, y, size, { al: 'left', w, a: a * dim, c: col, shadow: 'rgba(1,8,12,.9)' });
-  if (dim > 0) { const e = at('n02', 'hundred') - .3, o = at('n02', 'own') - .2, q = at('n02', 'owe') - .2, z = at('n02', 'sixty') - .1, up = run(t, z, .7);
-    put('$110,000 a year', 380, run(t, e, .5) * (1 - .62 * up), 50, 600, PALE); put('$105,000 owned', 462, run(t, o, .5) * (1 - .62 * up), 50, 600, PALE); put('$35,200 owed', 544, run(t, q, .5) * (1 - .62 * up), 50, 600, PALE);
-    if (up > 0) { put('$69,800', 690 - 14 * (1 - up), up, 132, 800, '#fff'); put('net worth', 744, up, 38, 400, PALE); } }
+  if (dim > 0) { const e = at('n02', 'hundred') - .3, sp = at('n02', 'seventy') - .2, cf = at('n02', 'cash') - .2, o = at('n02b', 'own') - .2, q = at('n02b', 'owe') - .2, z = at('n02b', 'sixty') - .1, nw = at('n02b', 'net') - .2, up = run(t, z, .7), low = 1 - .62 * run(t, o, .7);
+    put('Cash flow', 196, run(t, cf, .5) * low, 38, 400, '#fff'); put('$110,000 earned, before taxes', 262, run(t, e, .5) * low, 50, 600, PALE); put('$75,100 spent', 332, run(t, sp, .5) * low, 50, 600, PALE);
+    put('$105,000 owned', 462, run(t, o, .5) * (1 - .62 * up), 50, 600, PALE); put('$35,200 owed', 532, run(t, q, .5) * (1 - .62 * up), 50, 600, PALE);
+    if (up > 0) { put('$69,800', 680 - 14 * (1 - up), up, 132, 800, '#fff'); put('Net worth', 738, run(t, nw, .5), 38, 400, '#fff'); } }
   // title
   const ta = seen(t, T.title, T.titleEnd, .7, .8); if (ta > 0) text('Compared with whom?', W / 2, 250 - 10 * run(t, T.title, 5), 138, { w: 800, a: ta, shadow: 'rgba(1,8,12,.85)', blur: 40 });
   const n5 = seen(t, at('n05', 'four') - .1, T.line + .2, .5, .5); if (n5 > 0) { text('4,360 real families', W / 2, 128, 78, { w: 800, a: n5, shadow: 'rgba(1,8,12,.95)', blur: 30 }); text('Federal Reserve Survey of Consumer Finances, 2025. It does not say where they live: places here are drawn by population.', W / 2, 178, 27, { w: 400, a: n5, c: PALE, shadow: 'rgba(1,8,12,1)' }); }

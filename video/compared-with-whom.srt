@@ -3,173 +3,185 @@
 Imagine a family. Three people, renting a home in California.
 
 2
-00:00:07,706 --> 00:00:11,116
-They earn a hundred and ten thousand dollars a year.
+00:00:07,706 --> 00:00:10,656
+They earn a hundred and ten thousand dollars a year,
 
 3
-00:00:11,146 --> 00:00:14,056
-Add up everything they own, take away everything they owe,
+00:00:10,686 --> 00:00:13,976
+and spend about seventy-five thousand of it.
 
 4
-00:00:14,086 --> 00:00:17,663
-and sixty-nine thousand, eight hundred dollars is left.
+00:00:14,006 --> 00:00:15,404
+That's their cash flow.
 
 5
-00:00:18,288 --> 00:00:20,401
-So are they doing well?
+00:00:15,858 --> 00:00:19,328
+Add up everything they own, take away everything they owe,
 
 6
-00:00:21,505 --> 00:00:26,075
-You can't say. Not yet. Not until you ask: compared with whom?
+00:00:19,358 --> 00:00:22,948
+and sixty-nine thousand, eight hundred dollars is left.
 
 7
-00:00:30,029 --> 00:00:33,659
-Every light here is a real American family.
+00:00:22,978 --> 00:00:24,187
+That's their net worth.
 
 8
-00:00:33,689 --> 00:00:36,739
-Four thousand, three hundred and sixty of them, who told the Federal Reserve
+00:00:24,812 --> 00:00:26,925
+So are they doing well?
 
 9
-00:00:36,769 --> 00:00:38,843
-what they own, and what they owe.
+00:00:28,029 --> 00:00:32,599
+You can't say. Not yet. Not until you ask: compared with whom?
 
 10
-00:00:39,491 --> 00:00:44,481
-Line them up, from the least wealth to the most, and our family is here.
+00:00:36,553 --> 00:00:40,183
+Every light here is a real American family.
 
 11
-00:00:44,511 --> 00:00:46,101
-Thirty-second out of a hundred.
+00:00:40,213 --> 00:00:43,263
+Four thousand, three hundred and sixty of them, who told the Federal Reserve
 
 12
-00:00:46,131 --> 00:00:48,072
-It looks as if they're falling behind.
+00:00:43,293 --> 00:00:45,367
+what they own, and what they owe.
 
 13
-00:00:49,220 --> 00:00:52,640
-But two out of three American families own their home.
+00:00:46,015 --> 00:00:51,005
+Line them up, from the least wealth to the most, and our family is here.
 
 14
-00:00:52,670 --> 00:00:56,331
-Ours rents. So let the owners' lights go out.
+00:00:51,035 --> 00:00:52,625
+Thirty-second out of a hundred.
 
 15
-00:00:58,381 --> 00:01:00,271
-Now they're seventy-seventh.
+00:00:52,655 --> 00:00:54,596
+It looks as if they're falling behind.
 
 16
-00:01:00,301 --> 00:01:02,432
-Suddenly, they're comfortably ahead!
+00:00:55,744 --> 00:00:59,164
+But two out of three American families own their home.
 
 17
-00:01:03,382 --> 00:01:06,512
-But most of those renters earn less than they do.
+00:00:59,194 --> 00:01:02,855
+Ours rents. So let the owners' lights go out.
 
 18
-00:01:06,542 --> 00:01:09,712
-So keep only the families who really are like them: renting,
+00:01:04,905 --> 00:01:06,795
+Now they're seventy-seventh.
 
 19
-00:01:09,742 --> 00:01:13,403
-about the same age, a similar income, a similar size.
+00:01:06,825 --> 00:01:08,956
+Suddenly, they're comfortably ahead!
 
 20
-00:01:15,865 --> 00:01:17,693
-Fifty-seventh. Close to the middle.
+00:01:09,906 --> 00:01:13,036
+But most of those renters earn less than they do.
 
 21
-00:01:19,441 --> 00:01:21,671
-Their money never changed.
+00:01:13,066 --> 00:01:15,636
+So keep only the families who really are like them:
 
 22
-00:01:21,701 --> 00:01:23,205
-Only the comparison did.
+00:01:15,666 --> 00:01:19,927
+renting, about the same age, a similar income, a similar size.
 
 23
-00:01:25,783 --> 00:01:28,053
-Spending works the same way.
+00:01:22,389 --> 00:01:24,218
+Fifty-seventh. Close to the middle.
 
 24
-00:01:28,083 --> 00:01:30,893
-Sixty thousand dollars a year is a lot for one household,
+00:01:25,965 --> 00:01:28,195
+Their money never changed.
 
 25
-00:01:30,923 --> 00:01:32,787
-and lean for another.
+00:01:28,225 --> 00:01:29,729
+Only the comparison did.
 
 26
-00:01:34,002 --> 00:01:37,140
-So here's a page that asks the question properly.
+00:01:32,307 --> 00:01:34,577
+Spending works the same way.
 
 27
-00:01:37,277 --> 00:01:40,927
-Describe your household, and it finds the ones like yours.
+00:01:34,607 --> 00:01:37,417
+Sixty thousand dollars a year is a lot for one household,
 
 28
-00:01:40,957 --> 00:01:44,127
-Then it shows you where you fall: your income, your groceries,
+00:01:37,447 --> 00:01:39,311
+and lean for another.
 
 29
-00:01:44,157 --> 00:01:46,413
-your rent, your savings, your debts.
+00:01:40,526 --> 00:01:43,664
+So here's a page that asks the question properly.
 
 30
-00:01:47,059 --> 00:01:50,569
-Each bar is the middle half of those households.
+00:01:43,801 --> 00:01:47,451
+Describe your household, and it finds the ones like yours.
 
 31
-00:01:50,599 --> 00:01:52,210
-The dot is you.
+00:01:47,481 --> 00:01:50,651
+Then it shows you where you fall: your income, your groceries,
 
 32
-00:01:53,837 --> 00:01:57,443
-Flip a switch, let the homeowners back in, and the answer changes.
+00:01:50,681 --> 00:01:52,937
+your rent, your savings, your debts.
 
 33
-00:01:58,740 --> 00:02:01,190
-It tells you how sure it is.
+00:01:53,583 --> 00:01:57,093
+Each bar is the middle half of those households.
 
 34
-00:02:01,220 --> 00:02:04,070
-And when too few households are like yours, it warns you,
+00:01:57,123 --> 00:01:58,735
+The dot is you.
 
 35
-00:02:04,100 --> 00:02:05,813
-and hides the ranking.
+00:02:00,361 --> 00:02:03,968
+Flip a switch, let the homeowners back in, and the answer changes.
 
 36
-00:02:06,595 --> 00:02:10,105
-And it's private. The survey data comes to you.
+00:02:05,264 --> 00:02:07,714
+It tells you how sure it is.
 
 37
-00:02:10,135 --> 00:02:12,726
-Your numbers never leave your browser.
+00:02:07,744 --> 00:02:10,594
+And when too few households are like yours, it warns you,
 
 38
-00:02:14,002 --> 00:02:16,472
-Curious what's under the hood?
+00:02:10,624 --> 00:02:12,337
+and hides the ranking.
 
 39
-00:02:16,502 --> 00:02:19,792
-Rigorous probability theory, and surveys from the Bureau of Labor Statistics
+00:02:13,119 --> 00:02:16,629
+And it's private. The survey data comes to you.
 
 40
-00:02:19,822 --> 00:02:24,014
-and the Federal Reserve. It's all written down, if you'd like to look.
+00:02:16,659 --> 00:02:19,250
+Your numbers never leave your browser.
 
 41
-00:02:25,864 --> 00:02:29,694
-A percentile can't tell you what's wise, or what's enough.
+00:02:20,526 --> 00:02:22,996
+Curious what's under the hood?
 
 42
-00:02:29,724 --> 00:02:32,519
-But it can make sure you're looking at the right crowd.
+00:02:23,026 --> 00:02:26,316
+Rigorous probability theory, and surveys from the Bureau of Labor Statistics
 
 43
-00:02:33,956 --> 00:02:37,746
-So the next time someone tells you how you're doing ask them:
+00:02:26,346 --> 00:02:30,538
+and the Federal Reserve. It's all written down, if you'd like to look.
 
 44
-00:02:37,776 --> 00:02:39,056
+00:02:32,388 --> 00:02:36,218
+A percentile can't tell you what's wise, or what's enough.
+
+45
+00:02:36,248 --> 00:02:39,043
+But it can make sure you're looking at the right crowd.
+
+46
+00:02:40,480 --> 00:02:44,270
+So the next time someone tells you how you're doing ask them:
+
+47
+00:02:44,300 --> 00:02:45,580
 compared with whom?

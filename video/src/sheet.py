@@ -3,7 +3,7 @@ import json, os, re, subprocess, sys
 from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__)); L = json.load(open(HERE + "/../out/timing.json"))["lines"]; dst = f"{HERE}/../out/look/{sys.argv[1]}"; os.makedirs(dst, exist_ok=True)
 def sec(a):
-    m = re.match(r"^(n\d\d)(:end)?([+-][\d.]+)?$", a); return float(a) if not m else L[m[1]]["end" if m[2] else "start"] + float(m[3] or 0)
+    m = re.match(r"^(n\d\db?)(:end)?([+-][\d.]+)?$", a); return float(a) if not m else L[m[1]]["end" if m[2] else "start"] + float(m[3] or 0)
 T = sorted({round(sec(a), 1) for a in sys.argv[2:]}); subprocess.run([sys.executable, HERE + "/../render.py", "stills", ",".join(map(str, T)), dst], check=True)
 for n in range(0, len(T), 4):
     s = Image.new("RGB", (1920, 1080))

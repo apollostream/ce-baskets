@@ -8,6 +8,7 @@ A film of just under three minutes about why a household should be compared with
 |---|---|
 | 4,360 lights | One for each family in the Federal Reserve Board's Survey of Consumer Finances, 2025. The survey does not say where its families live: on the map they are placed at random by county population (U.S. Census Bureau, 2020), and in the neighborhood they are invented. On the slope, left to right is each family's rank in net worth, counted with survey weights, and height is net worth on a compressed scale. |
 | 32nd, 77th, 57th | The app's own answers for the same family among all families (32, give or take 1), all renters (77, give or take 3) and the 103 most similar families (57, give or take 11) |
+| $110,000 and $75,100 | The example family's yearly income before taxes and its total spending, as entered in the app. Income tax is not part of spending, so the difference is not what the family saves |
 | 720 trees | The fitted model: each fork is a split, each tip a leaf. Three are drawn large. They belong to the spending model; the net worth ranks do not use them |
 | $60,000 a year | The app's range of yearly spending for a 25-year-old who rents alone in Ohio on $40,000 (the middle 80% is $23,415 to $58,256), and for a family of four in Texas with a mortgage on $140,000 ($61,271 to $146,386) |
 | The page | Pictures of the real page with the example family entered |
