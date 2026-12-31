@@ -6,25 +6,24 @@ A film of just under three minutes about why a household should be compared with
 
 | In the film | Where it comes from |
 |---|---|
-| 4,360 lights | One for each family in the Federal Reserve Board's Survey of Consumer Finances, 2025. Their places on the night landscape are invented. On the slope, left to right is each family's rank in net worth, counted with survey weights, and height is net worth on a compressed scale. |
+| 4,360 lights | One for each family in the Federal Reserve Board's Survey of Consumer Finances, 2025. The survey does not say where its families live: on the map they are placed at random by county population (U.S. Census Bureau, 2020), and in the neighborhood they are invented. On the slope, left to right is each family's rank in net worth, counted with survey weights, and height is net worth on a compressed scale. |
 | 32nd, 77th, 57th | The app's own answers for the same family among all families (32, give or take 1), all renters (77, give or take 3) and the 103 most similar families (57, give or take 11) |
 | 720 trees | The fitted model: each fork is a split, each tip a leaf. Three are drawn large. They belong to the spending model; the net worth ranks do not use them |
 | $60,000 a year | The app's range of yearly spending for a 25-year-old who rents alone in Ohio on $40,000 (the middle 80% is $23,415 to $58,256), and for a family of four in Texas with a mortgage on $140,000 ($61,271 to $146,386) |
 | The page | Pictures of the real page with the example family entered |
-| The equations | From [docs/model.md](../docs/model.md) |
 
 The family is fictional. The voice is synthetic.
 
 ## Build it
 
-`out/` is not in git. `WR` is the folder `video/feature` of the "What Remains" project, which holds the orchestra sampler, the voice reference and two Python environments; without it the sound cannot be rebuilt. `PY` is a Python with playwright, Pillow and PyMuPDF.
+`out/` is not in git. `WR` is the folder `video/feature` of the "What Remains" project, which holds the orchestra sampler, the voice reference and two Python environments; without it the sound cannot be rebuilt. `PY` is a Python with playwright, Pillow and matplotlib.
 
 ```bash
 node video/src/data.js                                  # survey families and trees, from web/data/model.pack
 $PY video/src/footage.py                                # pictures of the page (serve it first with ./start_web.sh)
-bash video/src/equations.sh                             # equations (needs LaTeX)
+$PY video/src/geo.py                                    # the map (its two Census files are named in the script)
 $WR/out/venv_tts/bin/python video/src/record.py 7       # the voice
-$WR/out/venv/bin/python video/src/timing.py             # the clock and the captions
+$WR/out/venv/bin/python video/src/timing.py             # the clock and the captions; the takes are never slowed or stretched
 python3 -m http.server 7795 --bind 127.0.0.1 &
 $PY video/render.py moments video/out/moments.json      # cue times, from the picture
 $WR/out/venv/bin/python video/src/score.py              # the music
@@ -36,7 +35,7 @@ video/build.sh                                          # every frame, then the 
 
 ## Credits
 
-- Data: Board of Governors of the Federal Reserve System, Survey of Consumer Finances; U.S. Bureau of Labor Statistics, Consumer Expenditure Surveys and Consumer Price Index; U.S. Bureau of Economic Analysis, regional price parities. None of these agencies has reviewed or endorsed the film.
+- Data: Board of Governors of the Federal Reserve System, Survey of Consumer Finances; U.S. Bureau of Labor Statistics, Consumer Expenditure Surveys and Consumer Price Index; U.S. Bureau of Economic Analysis, regional price parities; U.S. Census Bureau, 2020 centers of population and cartographic boundaries. None of these agencies has reviewed or endorsed the film.
 - Piano: Salamander Grand Piano V3 by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), adapted.
 - Other instruments: VSCO 2 Community Edition and Versilian Community Sample Library, Versilian Studios (CC0); University of Iowa Musical Instrument Samples, Lawrence Fritts.
 - Voice: [Chatterbox](https://github.com/resemble-ai/chatterbox), Resemble AI (MIT License), with the synthetic narrator of "What Remains" as its reference.

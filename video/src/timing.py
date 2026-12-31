@@ -6,8 +6,8 @@ import numpy as np, soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "..", "out"); SR = 48000
 LINES = json.load(open(os.path.join(HERE, "narration.json")))["lines"]
 # Silence before each line, in seconds.
-GAP = dict(n01=3.4, n02=.75, n03=1.0, n04=1.5, n05=3.1, n06=.9, n07=1.4, n08=2.3, n09=1.2, n10=2.4, n11=2.0, n12=3.1, n13=1.8, n14=.8, n15=1.3, n16=2.0, n17=1.9, n18=1.2, n19=1.9, n20=.9, n21=2.1, n22=1.3)
-TAIL = 12.4
+GAP = dict(n01=3.4, n02=.75, n03=1.0, n04=1.5, n05=4.6, n06=.9, n07=1.4, n08=2.3, n09=1.2, n10=2.4, n11=2.0, n12=3.1, n13=1.8, n14=.8, n15=1.3, n16=2.0, n17=1.9, n18=1.2, n19=1.9, n21=2.1, n22=1.9)
+TAIL = 13.6
 CHOSEN = json.load(open(os.path.join(HERE, "takes.json"))) if os.path.exists(os.path.join(HERE, "takes.json")) else {}
 NUM = {"4360": "four thousand three hundred and sixty", "110000": "a hundred and ten thousand", "69800": "sixty nine thousand eight hundred", "35000": "thirty five thousand", "91000": "ninety one thousand", "60000": "sixty thousand", "720": "seven hundred and twenty", "7800": "seventy eight hundred", "32nd": "thirty second", "77th": "seventy seventh", "57th": "fifty seventh", "2": "two", "3": "three", "100": "a hundred"}
 def norm(s):
@@ -44,15 +44,11 @@ def words(text, heard, a, n): # give each written word a time from the heard one
     if xs[-1] != len(w) - 1: xs, ys = xs + [len(w)], ys + [n / SR]
     return [[q, float(np.interp(i, xs, ys))] for i, q in enumerate(w)]
 lines, t, parts, report = {}, 0.0, [], []
-def eased(fp, text):
-    """A copy of the take slowed by at most 9%, when it was read faster than 16.6 characters a second. Pitch and voice stay as they are."""
-    x, sr = sf.read(fp); a, b = trimmed(x); r = max(.917, min(1, 16.6 / (len(text) / ((b - a) / SR)))); os.makedirs(OUT + "/voice/eased", exist_ok=True); q = f"{OUT}/voice/eased/{os.path.basename(fp)}"
-    if not os.path.exists(q): subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", fp, "-af", f"rubberband=tempo={r:.4f}:formant=preserved:pitchq=quality", "-ar", str(SR), q], check=True)
-    return q
+# The takes are used as they were recorded. Slowing them (rubberband) smeared the voice into a tight echo: see pulses.py.
 for l in LINES:
-    fps = sorted(glob.glob(f"{OUT}/voice/takes/{l['id']}_s7.wav"), key=lambda f: int(re.search(r"_s(\d+)", f)[1])); best = None
+    fps = sorted(glob.glob(f"{OUT}/voice/takes/{l['id']}_s*.wav"), key=lambda f: int(re.search(r"_s(\d+)", f)[1])); best = None
     for fp in fps:
-        fp = eased(fp, l['text']); x, sr = sf.read(fp); h = hear(fp); r = difflib.SequenceMatcher(None, norm(l["text"]), norm(" ".join(q[0] for q in h)), autojunk=False).ratio(); a, b = trimmed(x); gaps = max([h[i + 1][1] - h[i][2] for i in range(len(h) - 1)] or [0])
+        x, sr = sf.read(fp); h = hear(fp); r = difflib.SequenceMatcher(None, norm(l["text"]), norm(" ".join(q[0] for q in h)), autojunk=False).ratio(); a, b = trimmed(x); gaps = max([h[i + 1][1] - h[i][2] for i in range(len(h) - 1)] or [0])
         d = (b - a) / SR; rate = len(l["text"]) / d; report.append((l["id"], os.path.basename(fp), round(r, 3), round(d, 2), round(rate, 1), round(gaps, 2), " ".join(q[0] for q in h)))
         if CHOSEN.get(l["id"]): score = 9 if f"_s{CHOSEN[l['id']]}." in fp else 0
         else: score = r - .02 * abs(rate - 14.5) / 4

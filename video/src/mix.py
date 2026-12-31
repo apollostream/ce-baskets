@@ -11,6 +11,8 @@ v = sosfilt(butter(2, 75, "high", fs=SR, output="sos"), v); v *= 10 ** ((-17.5 -
 e = np.sqrt(np.maximum(sosfiltfilt(butter(1, .12, fs=SR, output="sos"), (m ** 2).mean(1)), 1e-9)); m = m * np.minimum((10 ** (-17 / 20) / e) ** .68, 10 ** (25 / 20))[:, None]
 talk = uniform_filter1d(np.abs(v), 2400) > .006; k = np.zeros(n); hold = int(.8 * SR); idx = maximum_filter1d(talk.astype(np.uint8), 2 * hold) > 0; k = sosfiltfilt(butter(1, 1.1, fs=SR, output="sos"), idx.astype(float)).clip(0, 1)
 mid = sosfiltfilt(butter(1, [900, 4200], "band", fs=SR, output="sos"), m, axis=0); m = (m - mid * (.38 * k)[:, None]) * (10 ** (-7.0 * k / 20))[:, None]
+# the last chord sinks to silence with the picture
+f = np.ones(n); a, b = n - int(6.2 * SR), n - int(.35 * SR); f[a:b] = np.cos(np.linspace(0, np.pi / 2, b - a)) ** 2; f[b:] = 0; m = m * f[:, None]
 x = m + v[:, None] * .98; sf.write(OUT + "/mix_raw.wav", x, SR, subtype="FLOAT"); x *= 10 ** ((-16 - lufs(OUT + "/mix_raw.wav")) / 20)
 sf.write(OUT + "/mix_raw.wav", x, SR, subtype="FLOAT"); subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", OUT + "/mix_raw.wav", "-af", "aresample=192000,alimiter=limit=0.82:attack=4:release=90:level=false,aresample=48000", "-c:a", "pcm_s24le", OUT + "/mix.wav"], check=True)
 x, _ = sf.read(OUT + "/mix.wav"); r = [round(20 * np.log10(np.sqrt((x[i * SR:(i + 1) * SR] ** 2).mean()) + 1e-9)) for i in range(int(n / SR))]

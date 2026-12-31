@@ -61,6 +61,14 @@ const PCT = { all: DATA.groups.all.pct / 100, renters: DATA.groups.renters.pct /
 const LX = p => 150 + 1620 * p, BASE = 770;
 const slope = (f, k) => k === 'similar' ? [LX(f.p[k]), BASE - 14 - f.lane * 58 - 16 * f.u] : [LX(f.p[k]), BASE - rise(f.nw) * (.05 + .95 * f.u)];
 
+// The map: a tilted view of the United States. Places come from src/geo.py; the survey does not give them.
+const mapXY = ([u, v]) => { const q = v / GEO.h, p = mix(.8, 1, q); return [W / 2 + (u - .5) * 1590 * p, 262 + 760 * (.84 * q + .16 * q * q)]; };
+F.forEach(f => { f.m = mapXY(GEO.pts[f.i]); }); const HOME = mapXY(GEO.home);
+const LAND = GEO.states.map(q => { const p = new Path2D(); for (const ring of q.rings) { ring.forEach((v, i) => { const [x, y] = mapXY(v); i ? p.lineTo(x, y) : p.moveTo(x, y); }); p.closePath(); } return { p, ca: q.ca }; });
+// z: 0 = standing on the land, 1 = the whole country. One pull-back about the family's house, 40 times over.
+function zoom(z, p) { const k = ease(z); return { z, hx: mix(p[0], HOME[0], k), hy: mix(p[1], HOME[1], k), map: Math.exp(mix(Math.log(40), 0, k)), land: Math.exp(-Math.log(40) * k), la: 1 - ease(z * 2.9), ma: ease((z - .04) / .36), p }; }
+function country(q, a, ca) { if (a * q.ma <= 0) return; g.save(); g.translate(q.hx, q.hy); g.scale(q.map, q.map); g.translate(-HOME[0], -HOME[1]); g.lineJoin = 'round'; for (const l of LAND) { g.globalAlpha = a * q.ma; g.fillStyle = l.ca ? blend('#0d3947', '#5a2342', ca) : '#0d3947'; g.fill(l.p); g.strokeStyle = '#3f8494'; g.lineWidth = 1.5 / q.map; g.stroke(l.p); } const c = LAND.find(l => l.ca); g.globalAlpha = a * q.ma * ca; g.strokeStyle = HOT; g.lineWidth = 3.2 / q.map; g.stroke(c.p); g.restore(); }
+
 // The camera over the land: our house stays where `sy` says while the camera backs away.
 function camera(k) { const dist = Math.exp(mix(Math.log(17.5), Math.log(OUR.Z), k)), h0 = hill(OUR.X, OUR.Z), up = mix(3.4, 430, k ** 1.7), sy = mix(842, 700, ease(k)), f = 1000; return { cz: OUR.Z - dist, y: h0 + up, hor: sy - up * f / dist, f, cx: 5.6 * (1 - ease(k * 3)) }; }
 const cast = (c, X, y, Z) => { const d = Z - c.cz; return d < 6 ? null : [W / 2 + (X - c.cx) * c.f / d, c.hor + (c.y - y) * c.f / d, c.f / d]; };
@@ -68,18 +76,20 @@ function ground(c, a, b) { // ridges from far to near
   for (let j = 0; j < 15; j++) { const Z = FAR * (1 - j / 15) ** 1.7 + c.cz + 9, col = blend(a, b, j / 14); g.fillStyle = col; g.beginPath(); g.moveTo(-10, H + 10); let any = false; for (let x = -10; x <= W + 40; x += 24) { const X = c.cx + (x - W / 2) * (Z - c.cz) / c.f, p = cast(c, X, hill(X, Z), Z); if (p) { g.lineTo(x, Math.min(p[1], H + 10)); any = true; } } g.lineTo(W + 40, H + 10); if (any) g.fill(); }
 }
 // morph: 0 = on the land, 1 = on the slope. lit(f): brightness.
-function families(t, c, morph, from, to, flow, lit, big = 0) {
+function families(t, c, q, morph, from, to, flow, lit, big = 0) {
   const list = [];
   for (const f of F) {
     const b = lit(f); if (b <= .003 && morph > .5) continue;
-    let x, y, s; const m = ease(clamp(morph * 1.5 - f.d * .5)), p = m < 1 ? cast(c, f.X, f.y, f.Z) : null;
-    if (m > 0) { const A = f.p[from] === undefined ? null : slope(f, from), B = f.p[to] === undefined ? A : slope(f, to), k = ease(clamp(flow * 1.4 - f.d * .4)); if (!A) continue; x = mix(A[0], B[0], k); y = mix(A[1], B[1], k) - 46 * Math.sin(Math.PI * k) * (f.e + .2); s = mix(9.5 * f.s, 46, big * (f.sim ? 1 : 0)); }
-    if (m < 1) { if (!p) { if (m <= 0) continue; } else { const ps = 7.6 * p[2]; if (m > 0) { x = mix(p[0], x, m); y = mix(p[1], y, m) - 170 * Math.sin(Math.PI * m) * (.4 + f.e); s = mix(ps, s, m); } else [x, y, s] = [p[0], p[1], ps]; } }
+    let x, y, s; const m = ease(clamp(morph * 1.5 - f.d * .5));
+    if (q.la > 0 && morph <= 0) { const p = cast(c, f.X, f.y, f.Z); if (p) { const X = q.hx + (p[0] - q.p[0]) * q.land, Y = q.hy + (p[1] - q.p[1]) * q.land, S0 = 7.6 * p[2] * q.land; if (X > -90 && X < W + 90 && Y > -90 && Y - S0 < H) list.push([X, Y, S0, b * q.la, f, 0]); } }
+    if (q.ma <= 0) continue; const w = q.ma;
+    [x, y] = [q.hx + (f.m[0] - HOME[0]) * q.map, q.hy + (f.m[1] - HOME[1]) * q.map]; s = 5.2 * f.s;
+    if (m > 0) { const A = f.p[from] === undefined ? null : slope(f, from), B = f.p[to] === undefined ? A : slope(f, to), k = ease(clamp(flow * 1.4 - f.d * .4)); if (!A) continue; const X = mix(A[0], B[0], k), Y = mix(A[1], B[1], k) - 46 * Math.sin(Math.PI * k) * (f.e + .2); x = mix(x, X, m); y = mix(y, Y, m) - 150 * Math.sin(Math.PI * m) * (.3 + f.e); s = mix(s, mix(9.5 * f.s, 46, big * (f.sim ? 1 : 0)), m); }
     if (x < -90 || x > W + 90 || y < -90 || y - s > H) continue;
-    list.push([x, y, s, b, f, m]);
+    list.push([x, y, s, b * w, f, m]);
   }
   if (big > 0) list.sort((a, b) => a[1] - b[1]);
-  for (const [x, y, s, b, f, m] of list) if (s > 13) house(x, y, s, b * .92, { a: m > .5 ? clamp(b * 1.6) : 1, people: 0, door: '#1d4753', wall: m > .5 ? '#2f6473' : '#0b2831', roof: m > .5 ? '#1d4a57' : '#071d25' }); else if (s > 3.4 && m < .6) { g.fillStyle = '#08222b'; g.globalAlpha = 1 - m; g.fillRect(x - s * .4, y - s * .6, s * .8, s * .6); g.beginPath(); g.moveTo(x - s * .5, y - s * .55); g.lineTo(x, y - s); g.lineTo(x + s * .5, y - s * .55); g.fill(); g.globalAlpha = 1; }
+  for (const [x, y, s, b, f, m] of list) if (s > 13) house(x, y, s, b * .92, { a: m > .5 ? clamp(b * 1.6) : q.la, people: 0, door: '#1d4753', wall: m > .5 ? '#2f6473' : '#0b2831', roof: m > .5 ? '#1d4a57' : '#071d25' }); else if (s > 3.4 && q.ma <= 0) { g.fillStyle = '#08222b'; g.globalAlpha = q.la; g.fillRect(x - s * .4, y - s * .6, s * .8, s * .6); g.beginPath(); g.moveTo(x - s * .5, y - s * .55); g.lineTo(x, y - s); g.lineTo(x + s * .5, y - s * .55); g.fill(); g.globalAlpha = 1; }
   add(() => { for (const [x, y, s, b, f, m] of list) { const tw = b * (.86 + .14 * Math.sin(t * 2.1 + f.e * 50)); spark(m > .5 && f.nw < 0 && !big ? GLOW.cool : GLOW.lamp, x, y - s * .35, s > 13 ? s * 1.5 : clamp(s * 1.5, 4.2, 22), tw * (s > 13 ? .4 : .92)); if (s <= 13) { g.globalAlpha = Math.min(1, tw); g.fillStyle = '#ffe9c4'; const q = Math.max(1.3, s * .24); g.fillRect(x - q / 2, y - s * .42, q, q); } } });
 }
 // Our family: the one house with a red light over it.
@@ -92,26 +102,26 @@ const ord = n => { const v = Math.round(n), q = v % 100; return v + (q > 10 && q
 // ---------- 1 to 4: the family, the crowd, the title, the slope ----------
 const T = {}; // the moments the picture turns on
 function moments() {
-  T.back = at('n04', 'compared') - .9; T.title = at('n04', 'compared') - .1; T.titleEnd = L('n05').start - .5;
+  T.back = at('n04', 'compared') - .9; T.title = at('n04', 'compared') - .1; T.mapIn = T.title + 2.5; T.titleEnd = T.mapIn + 1.1;
   T.line = L('n05').end + .15; T.here = at('n06', 'here') - .1; T.r1 = at('n06', 'thirty-second') - .1; T.dark = at('n07', 'so') - .1; T.flow2 = L('n07').end + .1; T.r2 = at('n08', 'seventy') - .1;
   T.pick = at('n09', 'keep') + .2; T.flow3 = L('n09').end + .15; T.r3 = L('n10').start; T.three = L('n10').end + 1.25; T.turn = at('n11', 'only') - .1; T.spend = L('n12').start - 1.1; T.page = L('n13').start - 1.5;
-  T.under = L('n19').start - 1.3; T.crowd = L('n21').start - 1.7; T.ask = at('n22', 'compared') - .1; T.end = L('n22').end + 2.1;
+  T.under = L('n19').start - 1.3; T.crowd = L('n21').start - 1.7; T.down = L('n21').end + .1; T.ask = at('n22', 'compared') - .1; T.end = L('n22').end + 2.1;
 }
 function counter(t, x, y, value, label, sub, a) { if (a <= 0) return; g.save(); g.globalAlpha *= a; text(ord(value), x, y, 118, { w: 800, shadow: 'rgba(2,11,16,.9)', blur: 30 }); text(label, x, y + 48, 33, { w: 600, c: '#ffd9e6', shadow: 'rgba(2,11,16,1)', blur: 16 }); if (sub) text(sub, x, y + 88, 26, { w: 400, c: PALE, shadow: 'rgba(2,11,16,1)', blur: 16 }); g.restore(); }
 function sceneCrowd(t) {
-  const k = ease((t - T.back) / (L('n05').start + 3.2 - T.back)), drift = run(t, L('n01').start - 3, 26) * .035, c = camera(clamp(k * .965 + drift)), m = prog(t, T.line, 3.5), flat = ease(m);
-  sky(NIGHT, BLACK, flat * .35, mix(clamp(c.hor + 60, 200, 900), 1250, flat)); stars(t, 1 - flat * .5, clamp(c.hor + 30, 0, 900), -k * 60);
-  if (flat < 1) { g.save(); g.globalAlpha = 1 - ease(m * 1.4); ground(c, '#0f3f4c', '#04151b'); g.restore(); }
-  if (flat > 0) { const r = g.createLinearGradient(0, BASE - 300, 0, H); r.addColorStop(0, 'rgba(10,60,74,0)'); r.addColorStop(.6, 'rgba(12,64,78,.32)'); r.addColorStop(1, 'rgba(3,16,21,.9)'); g.globalAlpha = flat; g.fillStyle = r; g.fillRect(0, BASE - 300, W, H); g.globalAlpha = 1; }
+  const k = ease((t - T.back) / (T.mapIn + 1.8 - T.back)), drift = run(t, L('n01').start - 3, 26) * .035, c = camera(clamp(k * .8 + drift)), m = prog(t, T.line, 3.5), flat = ease(m), p = cast(c, OUR.X, hill(OUR.X, OUR.Z), OUR.Z), q = zoom(prog(t, T.mapIn, 3.4), p), up = Math.max(flat, ease(q.z * 1.6));
+  sky(NIGHT, BLACK, up * .45, mix(clamp(c.hor + 60, 200, 900), 1250, up)); stars(t, 1 - up * .5, mix(clamp(c.hor + 30, 0, 900), 900, up), -k * 60);
+  if (q.la > 0) { g.save(); g.globalAlpha = 1 - ease(q.z * 2.6); ground(c, '#0f3f4c', '#04151b'); g.restore(); }
+  country(q, 1 - ease(m * 1.7), run(t, L('n05').start - .6, .8) * (1 - run(t, at('n05', 'four') + .6, 1)));
   const wake = t - (T.title - .2), f2 = prog(t, T.flow2, 2.3), f3 = prog(t, T.flow3, 2.4), two = t >= T.flow3;
-  families(t, c, m, two ? 'renters' : 'all', two ? 'similar' : 'renters', two ? f3 : f2, f => {
-    const d = Math.hypot(f.X - OUR.X, f.Z - OUR.Z); let b = clamp((wake * 620 - d) / 160) ; b = Math.max(b, 0);
+  families(t, c, q, m, two ? 'renters' : 'all', two ? 'similar' : 'renters', two ? f3 : f2, f => {
+    const d = Math.hypot(f.X - OUR.X, f.Z - OUR.Z); let b = clamp((wake * 620 - d) / 160) ; b = Math.max(b, 0); if (q.z > 0) b = Math.max(b, ease(q.z * 3));
     if (!f.rent) b *= mix(1, .0, ease((t - T.dark - 1.35 * clamp(f.p.all) - .3 * f.e) / .5)); else if (!f.sim) b *= mix(1, 0, ease((t - T.pick - (T.flow3 - T.pick - .7) * f.e) / .5));
     return b * (f.sim && two ? 1.15 : 1);
   }, two ? f3 : 0);
   // our family
-  const p = cast(c, OUR.X, hill(OUR.X, OUR.Z), OUR.Z), s0 = 7.6 * p[2], mv = ease(clamp(m * 1.3 - .3)), pc = two ? mix(PCT.renters, PCT.similar, ease(f3)) : mix(PCT.all, PCT.renters, ease(f2)), top = mix(BASE - rise(US), BASE - 14 - 5 * 58 - 18, two ? ease(f3) : 0), sx = LX(pc), hop = 90 * Math.sin(Math.PI * ease(f2) * (two ? 0 : 1)) + 60 * Math.sin(Math.PI * ease(f3));
-  const x = mix(p[0], sx, mv), y = mix(p[1], top, mv) - hop - 150 * Math.sin(Math.PI * mv), s = Math.max(mix(s0, two ? mix(34, 62, ease(f3)) : 34, mv), 14), red = ease((t - T.back - .3) / 1.6);
+  const s0 = mix(7.6 * p[2], 24, ease(q.z)), mv = ease(clamp(m * 1.3 - .3)), pc = two ? mix(PCT.renters, PCT.similar, ease(f3)) : mix(PCT.all, PCT.renters, ease(f2)), top = mix(BASE - rise(US), BASE - 14 - 5 * 58 - 18, two ? ease(f3) : 0), sx = LX(pc), hop = 90 * Math.sin(Math.PI * ease(f2) * (two ? 0 : 1)) + 60 * Math.sin(Math.PI * ease(f3));
+  const x = mix(q.hx, sx, mv), y = mix(q.hy, top, mv) - hop - 150 * Math.sin(Math.PI * mv), s = Math.max(mix(s0, two ? mix(34, 62, ease(f3)) : 34, mv), 14), red = ease((t - T.back - .3) / 1.6);
   if (red < 1) { add(() => spark(GLOW.lamp, x - s * .1, y - s * .3, s * 1.25, .36 * (1 - red))); house(x, y, s, 1, { a: 1 - red }); } if (red > 0) ours(t, x, y, s, red, mv);
   // the first numbers
   const dim = 1 - ease((t - T.back) / .7), put = (s, y, a, size, w, col) => text(s, 1085, y, size, { al: 'left', w, a: a * dim, c: col, shadow: 'rgba(1,8,12,.9)' });
@@ -120,7 +130,7 @@ function sceneCrowd(t) {
     if (up > 0) { put('$69,800', 690 - 14 * (1 - up), up, 132, 800, '#fff'); put('net worth', 744, up, 38, 400, PALE); } }
   // title
   const ta = seen(t, T.title, T.titleEnd, .7, .8); if (ta > 0) text('Compared with whom?', W / 2, 250 - 10 * run(t, T.title, 5), 138, { w: 800, a: ta, shadow: 'rgba(1,8,12,.85)', blur: 40 });
-  const n5 = seen(t, at('n05', 'four') - .1, T.line + .2, .5, .5); if (n5 > 0) { text('4,360 real families', W / 2, 190, 78, { w: 800, a: n5, shadow: 'rgba(1,8,12,.95)', blur: 30 }); text('Federal Reserve Survey of Consumer Finances, 2025. Anonymous; positions here are imagined.', W / 2, 238, 27, { w: 400, a: n5, c: PALE, shadow: 'rgba(1,8,12,1)' }); }
+  const n5 = seen(t, at('n05', 'four') - .1, T.line + .2, .5, .5); if (n5 > 0) { text('4,360 real families', W / 2, 128, 78, { w: 800, a: n5, shadow: 'rgba(1,8,12,.95)', blur: 30 }); text('Federal Reserve Survey of Consumer Finances, 2025. It does not say where they live: places here are drawn by population.', W / 2, 178, 27, { w: 400, a: n5, c: PALE, shadow: 'rgba(1,8,12,1)' }); }
   // the scale under the slope
   const ax = ease(m * 2 - 1) * (1 - run(t, T.three, .7)); if (ax > 0) { g.save(); g.globalAlpha = ax; g.fillStyle = 'rgba(152,202,210,.55)'; g.fillRect(LX(0), BASE + 1, LX(1) - LX(0), 2); [0, 25, 50, 75, 100].forEach(v => { g.fillRect(LX(v / 100) - 1, BASE - 5, 2, 14); if (v === 50) text('The middle', LX(.5), mix(BASE + 285, BASE + 58, two ? ease(f3) : 0), 27, { w: 400, c: PALE }); }); const ly = mix(BASE + 285, BASE + 58, two ? ease(f3) : 0); text('Least net worth', LX(0), ly, 27, { al: 'left', w: 400, c: PALE }); text('Most net worth', LX(1), ly, 27, { al: 'right', w: 400, c: PALE }); const q = two ? 1 - ease(f3 * 3) : 1; if (q > 0) { text('Owe more than', LX(.125), BASE + 150, 27, { al: 'left', w: 500, c: '#9fe3ee', a: q }); text('they own', LX(.125), BASE + 184, 27, { al: 'left', w: 500, c: '#9fe3ee', a: q }); text('Higher: more net worth (compressed scale)', LX(0), 96, 27, { al: 'left', w: 400, c: PALE, a: q });
     for (const [v, l] of [[100, '$100k'], [1000, '$1M'], [100000, '$100M']]) { const yy = BASE - rise(v); g.globalAlpha = ax * q * .16; g.fillRect(LX(0), yy, LX(1) - LX(0), 1.5); g.globalAlpha = ax; text(l, LX(1) + 16, yy + 8, 24, { al: 'left', w: 400, c: PALE, a: q }); } } g.restore(); }
@@ -230,26 +240,26 @@ function sceneForest(t) {
   const a = run(t, T.under + .15, .9), leave = run(t, T.crowd, 1.5); if (a <= 0 || leave >= 1) return; g.save(); g.globalAlpha = a; const go = (t - T.under) * 13, c = { cz: go - 40, y: 150 + 24, hor: 400, f: 1000, cx: 26 * Math.sin((t - T.under) * .16) };
   sky(NIGHT, BLACK, .35, 560); stars(t, .8, 470); ground(c, '#0c3440', '#030f14');
   for (const q of TREE.at) { const p = cast(c, q.X, hill(q.X, q.Z), q.Z); if (!p) continue; const k = out((t - T.under - .5 - (1 - q.Z / 2300) * 1.6 - q.d * .8) / 1.7), h = 92 * p[2] * (.75 + .5 * q.d); if (k <= 0 || p[0] < -h * 1.2 || p[0] > W + h * 1.2 || h < 3) continue; g.globalAlpha = a * clamp(1.15 - q.Z / 3600); g.drawImage(TREE.far[q.i], p[0] - h, p[1] - 1.4 * h * k + 2, 2 * h, 1.4 * h * k); }
-  const fade = 1 - run(t, L('n20').start - .4, 1.3) * .78;
+  const fade = 1;
   for (const [i, x, y, size] of NEAR) { const gr = ease((t - T.under - .6) / 3.6); if (gr <= 0) continue; const X = x + (x - W / 2) * (t - T.under) * .012; g.globalAlpha = a * fade; const l = tree(g, DATA.trees[i], X, y, size * (1 + (t - T.under) * .008), gr, { c: '#a9dbe3' }); add(() => l.forEach(([lx, ly], j) => spark(GLOW.lamp, lx, ly, 11, a * fade * (.62 + .3 * Math.sin(t * 3 + j))))); }
-  { const q = run(t, at('n19', 'seven') - .3, .7), r = g.createLinearGradient(0, 0, 0, 380); r.addColorStop(0, 'rgba(1,8,12,.85)'); r.addColorStop(.6, 'rgba(1,8,12,.7)'); r.addColorStop(1, 'rgba(1,8,12,0)'); g.globalAlpha = a * q; g.fillStyle = r; g.fillRect(0, 0, W, 380); g.globalAlpha = a * run(t, L('n20').start - .4, 1.2) * .66; g.fillStyle = '#010a0e'; g.fillRect(0, 0, W, H); }
-  const n = seen(t, at('n19', 'seven') - .1, L('n20').start - .1, .5, .5); g.globalAlpha = a; text('720 decision trees', W / 2, 176, 88, { w: 800, a: n, shadow: 'rgba(1,8,12,1)', blur: 34 }); text('The spending model itself: each fork is one of its real decisions, each light a group of real households', W / 2, 228, 29, { w: 400, a: n, c: PALE, shadow: 'rgba(1,8,12,1)' });
-  // the equations rise through the trees
-  const e0 = L('n20').start - .1; [[1, 960, 210, 1.12, 0], [2, 520, 430, .86, .35], [3, 1400, 450, .82, .7], [4, 430, 690, .84, 1.05], [6, 960, 660, .84, 1.4], [7, 1480, 700, .92, 1.75]].forEach(([k, x, y, s, d]) => { const im = IMG['e' + k], v = run(t, e0 + d, .9) * (1 - leave); if (v <= 0) return; const w = im.width * s * .62, h = im.height * s * .62, yy = y + 90 * (1 - out((t - e0 - d) / 2)) - 5 * (t - e0 - d); g.save(); g.globalAlpha = a * v; g.shadowColor = 'rgba(152,220,232,.9)'; g.shadowBlur = 26; g.drawImage(im, x - w / 2, yy - h / 2, w, h); g.restore(); });
-  text('github.com/apollostream/ce-baskets', W / 2, 930, 46, { w: 700, a: run(t, L('n20').start + .3, .5) * (1 - leave), shadow: 'rgba(1,8,12,1)', blur: 24 });
+  { const q = run(t, T.under + 1.9, .7), r = g.createLinearGradient(0, 0, 0, 380); r.addColorStop(0, 'rgba(1,8,12,.85)'); r.addColorStop(.6, 'rgba(1,8,12,.7)'); r.addColorStop(1, 'rgba(1,8,12,0)'); g.globalAlpha = a * q; g.fillStyle = r; g.fillRect(0, 0, W, 380); }
+  const w = seen(t, T.under + 2.1, at('n19', 'written') - .5, .6, .4), e = run(t, at('n19', 'written') - .2, .6) * (1 - leave), o = { shadow: 'rgba(1,8,12,1)', blur: 30 }; g.globalAlpha = a;
+  text("A forest of the model's own 720 decision trees", W / 2, 150, 44, { w: 600, a: w, ...o });
+  text('github.com/apollostream/ce-baskets', W / 2, 140, 62, { w: 800, a: e, ...o }); text('The mathematics is in docs/model.md', W / 2, 202, 38, { w: 400, a: e, c: PALE, ...o });
   g.restore();
 }
 
 // ---------- 7: the right crowd, and the close ----------
 function sceneClose(t) {
-  const a = run(t, T.crowd + .2, 1.3); if (a <= 0) return; g.save(); g.globalAlpha = 1; const k = prog(t, T.crowd, T.end + 9 - T.crowd), down = run(t, T.crowd, T.ask + 2 - T.crowd), c = camera(mix(.95, .06, down)), dawn = run(t, T.crowd + 1, T.end + 3 - T.crowd), buf = 1 - a; sky(NIGHT, DAWN, dawn * .9, clamp(c.hor + 40, 240, 900)); stars(t, 1 - dawn * .75, c.hor + 30); ground(c, blend('#12495a', '#3c7f88', dawn), blend('#04151b', '#0a2f3a', dawn));
-  const foc = run(t, at('n21', 'right') - 1, 1.6); families(t, c, 0, 'all', 'all', 0, f => (f.sim ? 1 : mix(.8, .24, foc)) * a);
-  if (foc > 0) add(() => { for (const f of F) if (f.sim) { const p = cast(c, f.X, f.y, f.Z); if (p) spark(GLOW.lamp, p[0], p[1] - 3 * p[2], 34, foc * .75); } });
-  const p = cast(c, OUR.X, hill(OUR.X, OUR.Z), OUR.Z); ours(t, p[0], p[1], Math.max(20, 7.6 * p[2]), 1, .55 * a * (1 - down));
+  const a = run(t, T.crowd + .2, 1.3); if (a <= 0) return; g.save(); g.globalAlpha = 1; const k = prog(t, T.crowd, T.end + 9 - T.crowd), c = camera(mix(.8, .06, run(t, T.down + 1, T.ask + 2 - T.down - 1))), p = cast(c, OUR.X, hill(OUR.X, OUR.Z), OUR.Z), q = zoom(1 - prog(t, T.down, 3), p), up = ease(q.z * 1.6), dawn = run(t, T.down + 1, T.end + 3 - T.down - 1), buf = 1 - a;
+  sky(NIGHT, DAWN, dawn * .9, mix(clamp(c.hor + 40, 240, 900), 1250, up)); if (up > 0) { g.globalAlpha = up; sky(NIGHT, BLACK, .45, 1250); g.globalAlpha = 1; } stars(t, (1 - dawn * .75) * (1 - up * .5), mix(c.hor + 30, 900, up)); if (q.la > 0) { g.globalAlpha = 1 - ease(q.z * 2.6); ground(c, blend('#12495a', '#3c7f88', dawn), blend('#04151b', '#0a2f3a', dawn)); g.globalAlpha = 1; } country(q, 1, 0);
+  const foc = run(t, at('n21', 'right') - 1, 1.6); families(t, c, q, 0, 'all', 'all', 0, f => (f.sim ? 1 : mix(.8, .24, foc)) * a);
+  if (foc > 0 && q.z > 0) add(() => { for (const f of F) if (f.sim) spark(GLOW.lamp, q.hx + (f.m[0] - HOME[0]) * q.map, q.hy + (f.m[1] - HOME[1]) * q.map, 34, foc * q.ma * .75); });
+  ours(t, q.hx, q.hy, Math.max(20, mix(7.6 * p[2], 24, ease(q.z))), 1, .55 * a * ease(q.z));
   if (buf > 0) { g.globalAlpha = buf; g.fillStyle = '#020b10'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
   const e = run(t, T.end, .9), ti = run(t, T.ask, .7); text('Compared with whom?', W / 2, mix(262, 300, e), 142, { w: 800, a: ti, shadow: 'rgba(1,14,20,.75)', blur: 44 });
   if (e > 0) { g.globalAlpha = e; g.fillStyle = 'rgba(2,14,20,.84)'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; text('Compared with whom?', W / 2, 300, 142, { w: 800, a: e }); text('apollostream.github.io/ce-baskets', W / 2, 432, 62, { w: 700, a: e, c: '#ffd9e6' }); text('Free and private. Nothing to install.', W / 2, 494, 36, { w: 400, a: e, c: PALE });
-    const cr = run(t, T.end + 3.6, .9); ['Conceived by Michael L. Thompson. Written, drawn, scored and voiced by Claude.', 'The family is fictional. The surveyed households are real and anonymous. Not financial advice.', 'Data: Federal Reserve Board, Survey of Consumer Finances, 2025; Bureau of Labor Statistics, Consumer Expenditure Surveys and', 'Consumer Price Index; Bureau of Economic Analysis, regional price parities. None of these agencies has reviewed or endorsed this film.', 'Synthetic voice: Chatterbox. Instruments: Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0 (creativecommons.org/licenses/by/3.0),', 'adapted; VSCO-2 Community Edition and VCSL, Versilian Studios; University of Iowa Musical Instrument Samples.'].forEach((s, i) => text(s, W / 2, 664 + i * 42 + (i > 1 ? 16 : 0) + (i > 3 ? 10 : 0), i ? 25 : 30, { w: i ? 400 : 600, a: cr, c: i ? PALE : '#fff', ls: 0 })); }
+    const cr = run(t, T.end + 3.6, .9); ['Conceived by Michael L. Thompson. Written, drawn, scored and voiced by Claude.', 'The family is fictional. The surveyed households are real and anonymous. Not financial advice.', 'Data: Federal Reserve Board, Survey of Consumer Finances, 2025; Bureau of Labor Statistics, Consumer Expenditure Surveys and', 'Consumer Price Index; Bureau of Economic Analysis; Census Bureau (map). None of these agencies has reviewed or endorsed this film.', 'Synthetic voice: Chatterbox. Instruments: Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0 (creativecommons.org/licenses/by/3.0),', 'adapted; VSCO-2 Community Edition and VCSL, Versilian Studios; University of Iowa Musical Instrument Samples.'].forEach((s, i) => text(s, W / 2, 664 + i * 42 + (i > 1 ? 16 : 0) + (i > 3 ? 10 : 0), i ? 25 : 30, { w: i ? 400 : 600, a: cr, c: i ? PALE : '#fff', ls: 0 })); }
   g.restore();
 }
 
@@ -257,11 +267,11 @@ function frame(t) {
   g = ctx; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#010507'; g.fillRect(0, 0, W, H);
   if (t < T.spend + .9) { if (t < T.three + 1.05) sceneCrowd(t); sceneThree(t); } if (t >= T.spend && t < T.page + .8) { sceneSpend(t); if (t >= T.page) vignette(); }
   if (t >= T.under - .1 && t < T.crowd + 1.6) { sceneForest(t); if (t <= T.under + 1.3) vignette(); } if (t >= T.page && t < T.under + 1.3) scenePage(t); if (t >= T.crowd) sceneClose(t);
-  g.globalAlpha = 1; if (t < T.page || t > T.under + 1.3) vignette(); const black = Math.max(1 - run(t, .3, 2.2), run(t, DUR - 1.8, 1.7)); if (black > 0) { g.globalAlpha = black; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+  g.globalAlpha = 1; if (t < T.page || t > T.under + 1.3) vignette(); const black = Math.max(1 - run(t, .3, 2.2), run(t, DUR - 3.4, 3)); if (black > 0) { g.globalAlpha = black; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
 }
 window.ready = (async () => {
   await Promise.all([400, 500, 600, 700, 800].map(w => document.fonts.load(`${w} 40px "Public Sans"`))); if (!document.fonts.check('800 40px "Public Sans"')) throw new Error('font');
   B = await (await fetch('out/app/boxes.json')).json(); const get = async (k, u) => { const i = new Image(); i.src = u; await i.decode(); IMG[k] = i; };
-  await Promise.all([...B.typed.map((_, i) => 'type' + String(i).padStart(2, '0')), 'typed_all', 'full', 'nodots', 'flipped', 'weak'].map(k => get(k, `out/app/${k}.png`)).concat([1, 2, 3, 4, 6, 7].map(i => get('e' + i, `out/eq/e${i}.png`))));
+  await Promise.all([...B.typed.map((_, i) => 'type' + String(i).padStart(2, '0')), 'typed_all', 'full', 'nodots', 'flipped', 'weak'].map(k => get(k, `out/app/${k}.png`)));
   moments(); views(); plant(); return true;
 })();
