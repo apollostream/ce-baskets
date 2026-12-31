@@ -1,4 +1,4 @@
-[README](../README.md) · [Methods](methods.md) · [Spending results](results.md) · [BLS check](reproduction-2024.md) · [Net worth](wealth.md)
+[README](../README.md) · [Methods](methods.md) · [Model](model.md) · [Spending results](results.md) · [BLS check](reproduction-2024.md) · [Net worth](wealth.md)
 
 # Reproducing the published 2024 tables
 

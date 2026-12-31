@@ -1,6 +1,8 @@
-[README](../README.md) · [Methods](methods.md) · [Spending results](results.md) · [BLS check](reproduction-2024.md) · [Net worth](wealth.md)
+[README](../README.md) · [Methods](methods.md) · [Model](model.md) · [Spending results](results.md) · [BLS check](reproduction-2024.md) · [Net worth](wealth.md)
 
 # Methods
+
+The equations, algorithms and settings are in [The model in equations](model.md).
 
 **Question.** Among American households like this one, where do income, total spending and each category fall?
 
@@ -50,7 +52,7 @@ Incomes differ by multiples, so the distance between two households is measured 
 
 *Cross-validation on the training years, against the first version of the nearest-household method. Data: `cv_models.csv`.*
 
-- **Continuous Bayesian network (used):** a chain of [quantile regression forests][qrf], fitted with [ranger][ranger] in a fixed order. Each category depends on the traits and on the categories before it. Its arrows describe prediction, not cause.
+- **Continuous Bayesian network (used):** a chain of [quantile regression forests][qrf], fitted with [ranger][ranger] in a [fixed order](model.md#the-chain). Each category depends on the traits and on the categories before it. Its arrows describe prediction, not cause.
 - **[Distributional random forest][drf]:** close behind. It ignored its survey-weight option in a direct check, so weights were applied to its matches.
 - **Network with binned amounts** ([bnlearn][bnlearn]): worse, with ranges that were too narrow.
 

@@ -79,6 +79,8 @@ A percentile says what similar households do. It does not say what is affordable
 
 ## How it works
 
+This is the outline. [The model in equations](docs/model.md) has the mathematics, the algorithms, every setting and the source of each method.
+
 ```mermaid
 flowchart LR
   A["BLS Consumer Expenditure<br/>microdata, 2021-2025"] --> B["12 months of spending<br/>for each household"]
@@ -159,7 +161,7 @@ Error is measured by quantile loss, a proper scoring rule ([Gneiting and Raftery
 | `R/` | Loading, prices, models, scoring and answers |
 | `app/` | The page |
 | `data-raw/` | Build, test and chart scripts |
-| `docs/` | [Methods](docs/methods.md), [spending results](docs/results.md), [BLS check](docs/reproduction-2024.md), [net worth](docs/wealth.md), and result tables |
+| `docs/` | [Methods](docs/methods.md), [model in equations](docs/model.md), [spending results](docs/results.md), [BLS check](docs/reproduction-2024.md), [net worth](docs/wealth.md), and result tables |
 | `private/` | Your saved entries, never committed |
 
 ## License
@@ -179,6 +181,8 @@ Links were checked on 2026-12-31. Those marked † could not be opened by the li
 - Board of Governors of the Federal Reserve System. [Survey of Consumer Finances, 2025][scf]; [codebook][codebook]; [definitions of the summary variables][macro]; [Changes in U.S. Family Finances from 2022 to 2025][scfreport].
 
 **Research**
+
+These are the main papers. [The model page](docs/model.md#10-sources-for-the-methods) lists a source for each method.
 
 - Coibion, Gorodnichenko and Koustas. [Consumption Inequality and the Frequency of Purchases][coibion]. NBER.
 - Diamond and Moretti. [Where is Standard of Living the Highest? Local Prices and the Geography of Consumption][diamond]. NBER.
