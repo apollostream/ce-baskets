@@ -29,3 +29,9 @@ test_that("shares need a full budget and are ranked as shares", {
   b <- answer(h, full[-1], m, cpi, n = 1000, reps = 0); expect_true(all(is.na(b$shares$yours))); expect_equal(b$spending$percentile[2:12], a$spending$percentile[2:12])
   expect_equal(unname(rowSums(a$baskets[, CATS])), unname(a$baskets[, "total"]))
 })
+test_that("a loaded budget is ranked the same as when it is typed in", {
+  a <- answer(h, list(), m, cpi, n = 1000, reps = 2)
+  for (per in c(1, 12)) { y <- as_entered(a$baskets[2, ], per); b <- answer(h, as.list(y), m, cpi, n = 1000, reps = 2); r <- a$example_ranks[[as.character(per)]][[2]]
+    expect_equal(r$percentile, c(b$spending$percentile, b$shares$percentile)); expect_equal(r$se, c(b$spending$se, b$shares$se)) }
+  tot <- vapply(a$example_ranks[["1"]], function(r) r$percentile[13], 1); expect_false(is.unsorted(tot)); expect_lt(abs(tot[2] - 50), 10)
+})

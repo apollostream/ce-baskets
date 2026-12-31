@@ -38,23 +38,23 @@ server <- function(input, output, session) {
  disp <- reactiveVal(NULL); before <- reactiveVal(NULL) # what the chart shows between Compare presses
  cur <- reactive(if (is.null(disp())) ans() else disp())
  observeEvent(input$go, { disp(NULL); before(NULL) }, priority = 10)
- with_budget <- function(a, y) { # y: yearly dollars by category, all copied from an example budget
+ with_budget <- function(a, y, rk) { # y: yearly dollars by category, all copied from an example budget
   a$spending$yours <- unname(c(y, sum(y), sum(y[CATS != "vehicles"]))); a$shares$yours <- unname(100 * y / sum(y))
-  a$spending$percentile <- NA_real_; a$shares$percentile <- NA_real_; a$examples <- CATS; a }
+  a$spending$percentile <- rk$percentile[1:14]; a$spending$se <- rk$se[1:14]; a$shares$percentile <- rk$percentile[15:26]; a$shares$se <- rk$se[15:26]; a$examples <- CATS; a }
  without_examples <- function(a) { i <- a$spending$item %in% c(a$examples, if (length(a$examples)) c("total", "total_ex_vehicles"))
   a$spending$yours[i] <- NA_real_; a$spending$percentile[i] <- NA_real_
   if (length(a$examples)) { a$shares$yours <- NA_real_; a$shares$percentile <- NA_real_ }; a$examples <- character(); a }
  is_example <- function(k) { f <- filled(); !is.null(f) && identical(f$per, input$per) && isTRUE(input[[k]] == f$new[[k]]) }
  put <- function(v) for (k in CATS) updateNumericInput(session, k, value = v[[k]])
  lapply(1:3, function(j) observeEvent(input[[paste0("fill", j)]], {
-  now <- cur(); b <- now$baskets[j, CATS]; d <- ifelse(CATS == "vehicles", 1, as.numeric(input$per)); new <- setNames(as.list(round(b / d)), CATS)
+  now <- cur(); y <- as_entered(now$baskets[j, ], as.numeric(input$per)); new <- as.list(y / ifelse(CATS == "vehicles", 1, as.numeric(input$per)))
   old <- if (is.null(filled())) setNames(lapply(CATS, function(k) input[[k]]), CATS) else filled()$old
   oper <- if (is.null(filled())) input$per else filled()$oper
   filled(list(new = new, old = old, per = input$per, oper = oper, name = c("lower", "middle", "higher")[j]))
-  if (is.null(disp())) before(now); disp(with_budget(now, setNames(unlist(new) * d, CATS))); put(new) }))
+  if (is.null(disp())) before(now); disp(with_budget(now, y, now$example_ranks[[input$per]][[j]])); put(new) }))
  observeEvent(input$undo, { f <- filled(); if (!is.null(f)) { put(f$old); updateRadioButtons(session, "per", selected = f$oper); filled(NULL)
   disp(without_examples(if (is.null(before())) ans() else before())); before(NULL) } })
- output$filled <- renderUI({ f <- filled(); if (!is.null(f)) div(class = "warn", sprintf("Filled with the %s example budget. Replace each amount with your own, then press Compare. Amounts you leave unchanged show as hollow dots and are not ranked.", f$name), br(), actionButton("undo", "Undo and restore what I had")) })
+ output$filled <- renderUI({ f <- filled(); if (!is.null(f)) div(class = "warn", sprintf("Filled with the %s example budget. Replace each amount with your own, then press Compare. Amounts you leave unchanged show as hollow dots, and their percentiles carry an asterisk.", f$name), br(), actionButton("undo", "Undo and restore what I had")) })
  ans <- eventReactive(input$go, { validate(need(!is.na(input$income), "Enter your household income."), need(isTRUE(input$size > input$kids), "People must be more than the number under 18."), need(isTRUE(input$em %in% 1:12), "Month must be 1 to 12."))
   ks <- c("income","state","tenure","size","kids","age","earners","urban","ey","em","per",CATS); if (input$save) { saveRDS(setNames(lapply(ks, function(k) if (k %in% CATS && is_example(k)) NA_real_ else input[[k]]), ks), ENTRY); Sys.chmod(ENTRY, "600") }
   sp <- setNames(lapply(CATS, function(k) input[[k]] * if (k == "vehicles") 1 else as.numeric(input$per)), CATS)
@@ -89,9 +89,9 @@ server <- function(input, output, session) {
   p }, res = 96)
  output$tab <- renderTable({ v <- view(); r <- v$r
   rank <- ifelse(is.na(r$percentile), "", ifelse(r$yours == 0, sprintf("none, like %d%%", round(100 - r$any)), sprintf("%s (±%d)", ifelse(r$percentile > 99, "above 99", ifelse(r$percentile < 1, "below 1", round(r$percentile))), pmax(1, round(2 * r$se)))))
-  rank <- ifelse(r$example, "example amount", ifelse(r$partly & rank != "", paste(rank, "*"), rank))
+  rank <- ifelse((r$example | r$partly) & rank != "", paste(rank, "*"), rank)
   o <- data.frame(` ` = LAB[r$item], You = v$f(r$yours), `Middle half` = paste(v$f(r$p25), "to", v$f(r$p75)), Middle = v$f(r$p50), `Your percentile` = rank, check.names = FALSE)
-  names(o)[2] <- if (v$p) "You, share of total" else "You, per year"; if (any(grepl("\\*$", rank))) names(o)[5] <- "Your percentile (* includes example amounts)"; o }, align = "lrrrr")
+  names(o)[2] <- if (v$p) "You, share of total" else "You, per year"; if (any(grepl("\\*$", rank))) names(o)[5] <- "Your percentile (* uses example amounts)"; o }, align = "lrrrr")
  output$bask <- renderUI({ b <- cur()$baskets; p <- identical(input$unit, "pct"); B <- if (p) 100 * b / b[, "total"] else b; f <- if (p) pct else usd
   tags$table(class = "table", tags$thead(tags$tr(tags$th(), lapply(c("Lower", "Middle", "Higher"), function(x) tags$th(style = "text-align:right", x)))),
    tags$tbody(lapply(colnames(b), function(k) tags$tr(tags$td(LAB[[k]]), lapply(1:3, function(j) tags$td(style = "text-align:right", f(B[j, k]))))),

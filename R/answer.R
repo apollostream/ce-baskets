@@ -28,6 +28,9 @@ rank_of <- function(v, y, w = rep(1, length(v))) 100 * (sum(w[v < y]) + .5 * sum
 # h: list(income, size, kids, age, earners, tenure, state, urban, end_year, end_month)
 # spend: named numeric in the user's dollars; NA or absent = unknown.
 share_of <- function(Z) 100 * Z[, CATS, drop = FALSE] / pmax(Z[, "total"], 1)
+totals_of <- function(y) c(y, total = if (anyNA(y)) NA else sum(y), total_ex_vehicles = if (anyNA(y[CATS != "vehicles"])) NA else sum(y[CATS != "vehicles"]))
+# A budget as the form holds it: whole dollars a year (per = 1) or a month (per = 12); vehicles are always yearly.
+as_entered <- function(b, per) { d <- ifelse(CATS == "vehicles", 1, per); setNames(round(b[CATS] / d) * d, CATS) }
 answer <- function(h, spend, m, cpi, n = 4000, reps = 44, cores = 4, given_housing = FALSE, phone = NULL) {
   need <- c("income", "size", "kids", "age", "earners", "tenure", "state", "urban", "end_year", "end_month")
   if (length(setdiff(need, names(h)))) stop("missing: ", paste(setdiff(need, names(h)), collapse = ", "))
@@ -41,22 +44,26 @@ answer <- function(h, spend, m, cpi, n = 4000, reps = 44, cores = 4, given_housi
   x <- traits(d, h$state, m$rw, "none", NULL); 
   if (given_housing && !isTRUE(y[["housing"]] > 0)) stop("enter a housing payment above $0 to compare on housing cost")
   n_eff <- support(m, x, if (given_housing) y[["housing"]] * pf[["housing"]]); weak <- n_eff < 100
-  yy <- c(y, total = if (anyNA(y)) NA else sum(y), total_ex_vehicles = if (anyNA(y[CATS != "vehicles"])) NA else sum(y[CATS != "vehicles"]))
+  yy <- totals_of(y)
   dollars <- function(S) { S <- sweep(S, 2, pf[CATS], "/"); cbind(S, total = rowSums(S), total_ex_vehicles = rowSums(S[, CATS != "vehicles"])) }
   gw <- function(Z) if (given_housing) near(Z[, "housing"], y[["housing"]]) else rep(1, nrow(Z))
   Z <- dollars(sim_chain(m$chain, x, n, 1)[[1]]); w <- gw(Z)
   if (sum(w) <= 0) stop("no similar households pay about that much for housing")
   if (sum(w)^2 / sum(w^2) < 100) weak <- TRUE
-  rk <- function(Z, w) vapply(names(yy), function(k) if (is.na(yy[[k]])) NA_real_ else rank_of(Z[, k], yy[[k]], w), 1)
   # shares of total are ranked household by household; yours need every category filled in
   ys <- if (anyNA(y) || sum(y) <= 0) setNames(rep(NA_real_, 12), CATS) else 100 * y / sum(y)
-  rks <- function(Z, w) { P <- share_of(Z); vapply(CATS, function(k) if (is.na(ys[[k]])) NA_real_ else rank_of(P[, k], ys[[k]], w), 1) }
-  main <- c(rk(Z, w), rks(Z, w)); se <- rep(NA_real_, length(main))
-  if (reps > 1 && !all(is.na(main))) {
+  # 26 ranks for each budget: 14 in dollars, 12 as shares. Yours first, then the three examples as the form would hold them.
+  bk <- typical(Z, w); sets <- c(list(y), unlist(lapply(c(1, 12), function(per) lapply(1:3, function(j) as_entered(bk[j, ], per))), recursive = FALSE))
+  ranks <- function(Z, w) { P <- share_of(Z); unlist(lapply(sets, function(b) { t <- totals_of(b); s <- if (anyNA(b) || sum(b) <= 0) rep(NA_real_, 12) else 100 * b / sum(b)
+    c(vapply(1:14, function(k) if (is.na(t[[k]])) NA_real_ else rank_of(Z[, k], t[[k]], w), 1), vapply(1:12, function(k) if (is.na(s[[k]])) NA_real_ else rank_of(P[, k], s[[k]], w), 1)) })) }
+  main <- ranks(Z, w); se <- rep(NA_real_, length(main))
+  if (reps > 1) {
     R <- parallel::mclapply(seq_len(reps), function(r) { mm <- m$chain; v <- m$W[, r]; mm$w <- v + 1e-9 * mean(m$w); mm$threads <- 1
-      z <- dollars(sim_chain(mm, x, n / 2, r + 1)[[1]]); c(rk(z, gw(z)), rks(z, gw(z))) }, mc.cores = cores)
+      z <- dollars(sim_chain(mm, x, n / 2, r + 1)[[1]]); ranks(z, gw(z)) }, mc.cores = cores)
     se <- SE_REFIT * sqrt(colMeans(sweep(do.call(rbind, R), 2, main)^2)) }
   q <- t(apply(Z, 2, wquant, w = w, q = c(.1, .25, .5, .75, .9)))
+  if (weak) { main[] <- NA_real_; se[] <- NA_real_ }
+  example_ranks <- lapply(c(`1` = 0, `12` = 3), function(o) lapply(1:3, function(j) { i <- 26 * (o + j) + 1:26; list(percentile = main[i], se = se[i]) }))
   sm <- main[15:26]; ss <- se[15:26]; main <- main[1:14]; se <- se[1:14]
   P <- share_of(Z); qs <- t(apply(P, 2, wquant, w = w, q = c(.1, .25, .5, .75, .9)))
   shares <- data.frame(item = CATS, yours = unname(ys), p10 = qs[, 1], p25 = qs[, 2], p50 = qs[, 3], p75 = qs[, 4], p90 = qs[, 5],
@@ -72,7 +79,7 @@ answer <- function(h, spend, m, cpi, n = 4000, reps = 44, cores = 4, given_housi
   ise <- sqrt(mean(vapply(1:44, function(k) { v <- m$W[r$j, k] ; if (sum(v) > 0) rank_of(iv, h$income, v) - ip else 0 }, 1)^2))
   income <- data.frame(item = "income", yours = h$income, p10 = iq[1], p25 = iq[2], p50 = iq[3], p75 = iq[4], p90 = iq[5], any = 100,
     percentile = if (r$weak) NA else ip, se = if (r$weak) NA else ise, n_eff = r$n_eff, weak = r$weak, row.names = NULL)
-  list(spending = out, shares = shares, income = income, baskets = typical(Z, w), n_eff = n_eff, weak = weak, given_housing = given_housing)
+  list(spending = out, shares = shares, income = income, baskets = bk, example_ranks = example_ranks, n_eff = n_eff, weak = weak, given_housing = given_housing)
 }
 # Three whole budgets: the simulated basket most like the others near each level of total spending.
 typical <- function(Z, w) {
