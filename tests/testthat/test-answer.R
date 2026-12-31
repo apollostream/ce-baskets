@@ -35,3 +35,8 @@ test_that("a loaded budget is ranked the same as when it is typed in", {
     expect_equal(r$percentile, c(b$spending$percentile, b$shares$percentile)); expect_equal(r$se, c(b$spending$se, b$shares$se)) }
   tot <- vapply(a$example_ranks[["1"]], function(r) r$percentile[13], 1); expect_false(is.unsorted(tot)); expect_lt(abs(tot[2] - 50), 10)
 })
+test_that("income traits can be pooled over", {
+  a <- answer_income(h, m, cpi, similar = character()); f <- period_factor(cpi, h$end_year, h$end_month)[["all"]]; expect_equal(a$n, sum(m$w > 0)); expect_equal(a$p50 * f, wquant(m$income, m$w, .5)); expect_false(a$weak)
+  b <- answer_income(h, m, cpi, similar = "home"); expect_equal(b$n, sum(m$w > 0 & m$X$renter == (h$tenure == "renter") & m$X$owned == (h$tenure == "owned")))
+  expect_equal(answer_income(h, m, cpi)$percentile, a0$income$percentile); u <- modifyList(h, list(tenure = "owned", age = 25, size = 1, kids = 0, earners = 1)); expect_true(answer_income(u, m, cpi)$weak); expect_false(answer_income(u, m, cpi, similar = "home")$weak)
+})

@@ -70,15 +70,7 @@ answer <- function(h, spend, m, cpi, n = 4000, reps = 44, cores = 4, given_housi
     any = 100 * colSums(w * (P > 0)) / sum(w), percentile = if (weak) NA_real_ else unname(sm), se = if (weak) NA_real_ else unname(ss), row.names = NULL)
   out <- data.frame(item = names(yy), yours = unname(yy), p10 = q[, 1], p25 = q[, 2], p50 = q[, 3], p75 = q[, 4], p90 = q[, 5],
     any = 100 * colSums(w * (Z > 0)) / sum(w), percentile = if (weak) NA_real_ else unname(main), se = if (weak) NA_real_ else unname(se), n_eff = n_eff, weak = weak, row.names = NULL)
-  # income: compared on everything except income
-  Xi <- m$X[, setdiff(names(m$X), c("log_inc", "low", "real_inc"))]
-  b <- fit_baseline(Xi, m$w, 200, c(log_size = 1.6, kids = .35, age = .05, earners = .8, logp = 4), use_income = FALSE); r <- match_baseline(b, x)
-  # "similar" must be true: most matches within 15 years of age and one earner
-  r$weak <- r$weak || sum(r$w[abs(m$X$age[r$j] - x$age) <= 15]) < .7 || sum(r$w[abs(m$X$earners[r$j] - x$earners) <= 1]) < .7
-  iv <- m$income[r$j] / pf[["all"]]; iq <- wquant(iv, r$w, c(.1, .25, .5, .75, .9)); ip <- rank_of(iv, h$income, r$w)
-  ise <- sqrt(mean(vapply(1:44, function(k) { v <- m$W[r$j, k] ; if (sum(v) > 0) rank_of(iv, h$income, v) - ip else 0 }, 1)^2))
-  income <- data.frame(item = "income", yours = h$income, p10 = iq[1], p25 = iq[2], p50 = iq[3], p75 = iq[4], p90 = iq[5], any = 100,
-    percentile = if (r$weak) NA else ip, se = if (r$weak) NA else ise, n_eff = r$n_eff, weak = r$weak, row.names = NULL)
+  income <- answer_income(h, m, cpi, phone)
   list(spending = out, shares = shares, income = income, baskets = bk, example_ranks = example_ranks, n_eff = n_eff, weak = weak, given_housing = given_housing)
 }
 # Three whole budgets: the simulated basket most like the others near each level of total spending.
@@ -86,4 +78,18 @@ typical <- function(Z, w) {
   t(vapply(c(lower = .25, middle = .5, higher = .75), function(q) {
     c0 <- wquant(Z[, "total"], w, q); i <- order(abs(Z[, "total"] - c0))[1:60]; S <- Z[i, CATS]
     md <- apply(S, 2, median); i <- i[which.min(rowSums(abs(sweep(S, 2, md))))]; Z[i, c(CATS, "total")] }, numeric(13)))
+}
+# Income: compared on everything except income. similar: the traits to match on; the rest are pooled over.
+I_TRAITS <- c("size", "age", "home", "earners", "prices")
+answer_income <- function(h, m, cpi, phone = NULL, similar = I_TRAITS) {
+  on <- setNames(I_TRAITS %in% similar, I_TRAITS); f <- period_factor(cpi, h$end_year, h$end_month, phone)[["all"]]
+  d <- data.table(income = h$income * f, size = h$size, kids = h$kids, age = h$age, earners = h$earners, tenure = h$tenure, urban = h$urban); x <- traits(d, h$state, m$rw, "none", NULL)
+  dw <- c(log_size = 1.6, kids = .35, age = .05, earners = .8, logp = 4) * c(on[["size"]], on[["size"]], on[["age"]], on[["earners"]], on[["prices"]])
+  b <- fit_baseline(m$X[, setdiff(names(m$X), c("log_inc", "low", "real_inc"))], m$w, 200, dw, use_income = FALSE); r <- match_baseline(b, x, any_home = !on[["home"]], ties = !all(on), check_size = on[["size"]])
+  # "similar" must be true: most matches within 15 years of age and one earner
+  r$weak <- r$weak || (on[["age"]] && sum(r$w[abs(m$X$age[r$j] - x$age) <= 15]) < .7) || (on[["earners"]] && sum(r$w[abs(m$X$earners[r$j] - x$earners) <= 1]) < .7)
+  iv <- m$income[r$j] / f; iq <- wquant(iv, r$w, c(.1, .25, .5, .75, .9)); ip <- rank_of(iv, h$income, r$w)
+  ise <- sqrt(mean(vapply(1:44, function(k) { v <- m$W[r$j, k] ; if (sum(v) > 0) rank_of(iv, h$income, v) - ip else 0 }, 1)^2))
+  data.frame(item = "income", yours = h$income, p10 = iq[1], p25 = iq[2], p50 = iq[3], p75 = iq[4], p90 = iq[5], any = 100,
+    percentile = if (r$weak) NA else ip, se = if (r$weak) NA else ise, n_eff = r$n_eff, n = length(r$j), weak = r$weak, row.names = NULL)
 }

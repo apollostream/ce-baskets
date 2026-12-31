@@ -22,10 +22,15 @@ WHELP <- c(a_home = "What your main home would sell for. $0 if you rent.", a_veh
 usd <- function(x) ifelse(is.na(x), "", paste0(ifelse(round(x) < 0, "-", ""), "$", formatC(abs(round(x)), big.mark = ",", format = "d")))
 pct <- function(x) ifelse(is.na(x), "", ifelse(x > 0 & x < 1, "under 1%", paste0(round(x), "%")))
 ord <- function(p) { p <- round(p); paste0(p, if (p %% 100 %in% 11:13) "th" else switch(as.character(p %% 10), "1" = "st", "2" = "nd", "3" = "rd", "th")) }
+INAME <- c(size = "size", age = "ages", home = "home type", earners = "number of earners", prices = "local prices"); WNAME <- c(age = "age", income = "income", home = "home type", size = "size")
+listing <- function(v, last) if (length(v) < 2) paste(v) else paste(paste(v[-length(v)], collapse = ", "), last, v[length(v)])
+among <- function(nm, on, who) { a <- nm[on]; b <- nm[!on]; if (!length(a)) sprintf("Among all U.S. %s.", who) else paste0("Among U.S. ", who, " of similar ", listing(a, "and"), if (length(b)) paste0(", with any ", listing(b, "or")), ".") }
+switches <- function(pre, nm, input) div(class = "sw", lapply(names(nm), function(k) { id <- paste0(pre, k); radioButtons(id, paste0(toupper(substr(nm[[k]], 1, 1)), substring(nm[[k]], 2)), c("Similar" = "similar", "All" = "all"), selected = isolate(if (is.null(input[[id]])) "similar" else input[[id]]), inline = TRUE) }))
 ui <- fluidPage(tags$head(tags$title("Compare my household"), tags$style(HTML("
  body{font:16px/1.5 system-ui,sans-serif;color:#1d2733;background:#fff;max-width:1240px;margin:auto} h1{font-size:28px;margin:22px 0 4px} h2{font-size:20px;margin:26px 0 8px}
  .note{color:#536170;font-size:14px} .help-block{font-size:13px;color:#536170;margin:-10px 0 10px} .warn{background:#fff4dc;border-left:4px solid #b97900;padding:10px 14px;margin:12px 0}
  .own{margin:22px 0} .own summary{background:#1c5d8f;color:#fff;font-size:19px;font-weight:700;padding:12px 14px;border-radius:4px;cursor:pointer;display:list-item;list-style-position:inside} .own summary:hover,.own summary:focus{background:#154a73} .own[open] summary{margin-bottom:12px}
+ .sw{display:flex;flex-wrap:wrap;gap:4px 26px;margin:8px 0 6px} .sw .form-group{margin:0;width:auto} .sw .control-label{font-size:14px;margin:0} .sw .radio-inline{font-size:14px}
  .big{font-size:18px;margin:6px 0} table{font-variant-numeric:tabular-nums} td,th{padding:5px 12px 5px 0!important} .btn-primary{background:#1c5d8f;border-color:#1c5d8f}"))),
  h1("Compare my household"), p(class = "note", "Your income, spending, debts and net worth next to American households like yours. Nothing you type leaves this computer."),
  sidebarLayout(sidebarPanel(width = 4,
@@ -69,34 +74,39 @@ server <- function(input, output, session) {
   sp <- setNames(lapply(CATS, function(k) input[[k]] * if (k == "vehicles") 1 else as.numeric(input$per)), CATS)
   ex <- CATS[vapply(CATS, is_example, TRUE)]
   h <- list(income = input$income, size = input$size, kids = input$kids, age = input$age, earners = input$earners, tenure = input$tenure, state = input$state, urban = input$urban, end_year = input$ey, end_month = input$em)
-  withProgress(message = "Comparing", tryCatch(c(answer(h, sp, MODEL, CPI, given_housing = isTRUE(input$gh), phone = PHONE), list(examples = ex)), error = function(e) validate(need(FALSE, conditionMessage(e))))) })
+  withProgress(message = "Comparing", tryCatch(c(answer(h, sp, MODEL, CPI, given_housing = isTRUE(input$gh), phone = PHONE), list(examples = ex, h = h)), error = function(e) validate(need(FALSE, conditionMessage(e))))) })
  output$res <- renderUI({ if (!input$go) return(tagList(h2("Fill in the left side and press Compare"), p("Only income and the household details are required. You will see the usual range for each kind of spending even if you leave the amounts blank.")))
-  a <- ans(); i <- a$income; r <- a$spending
+  a <- ans(); r <- a$spending
   tagList(if (a$weak) div(class = "warn", strong("Weak comparison. "), sprintf("Few surveyed households resemble yours (about %d after weighting), so percentiles are hidden and the ranges are rough.", round(a$n_eff))),
-   h2("Income"), p(class = "big", if (is.na(i$percentile)) "Too few similar households to rank your income." else if (i$percentile > 99) "Your income is above the 99th percentile." else if (i$percentile < 1) "Your income is below the 1st percentile." else sprintf("Your income is at the %s percentile (give or take %d).", ord(i$percentile), max(1, round(2 * i$se)))),
-   p(class = "note", sprintf("Among households of similar size, ages, home type, earners and local prices. The middle one has %s; the middle half have %s to %s.", usd(i$p50), usd(i$p25), usd(i$p75))),
+   h2("Income"), p(class = "note", "Compare with households that are similar to yours, or with all of them, on each trait."), switches("i_", INAME, input), uiOutput("inc"),
    h2(if (a$given_housing) "Spending, among similar households paying about your housing cost" else "Spending"), radioButtons("unit", "Show spending and budgets as", c("Dollars" = "usd", "Percent of total spending" = "pct"), selected = isolate(if (is.null(input$unit)) "usd" else input$unit), inline = TRUE), uiOutput("key"),
    plotOutput("plot", height = "520px"), tableOutput("tab"),
    h2("Three whole budgets from households like yours"), p(class = "note", "Simulated yearly budgets near the lower quarter, middle and upper quarter of total spending. They add up, unlike a list of averages."), uiOutput("bask"), p(class = "note", "The buttons copy a budget into What you spent, as a starting point to edit. These are examples of what similar households spend, not targets."),
-   h2("Net worth and debt"), uiOutput("wealth"),
+   h2("Net worth and debt"), p(class = "note", "Compare with families that are similar to yours, or with all of them, on each trait."), switches("w_", WNAME, input), uiOutput("wealth"),
    h2("Read this with care"), tags$ul(tags$li(sprintf("About %d similar households in the 2022-2024 survey support this comparison, after weighting.", round(a$n_eff))),
     tags$li("Local prices are state averages. A costly city and a cheap rural area in one state look the same here."),
     tags$li("Survey households forget some spending. If you track every dollar, you may look like a higher spender than you are."),
     tags$li("Dollars are for your own 12 months. Loan principal, income taxes and retirement saving are not in the total."),
     tags$li("Income taxes are left out because the survey stopped including them in 2024, and its earlier figures were estimates, not what households reported. Property tax is inside the housing payment, and sales tax is inside each purchase."),
     tags$li("A percentile shows what similar households do, not what is affordable or wise."))) })
+ picked <- function(pre, nm) { v <- vapply(names(nm), function(k) { x <- input[[paste0(pre, k)]]; is.null(x) || x == "similar" }, TRUE); v }
+ ion <- debounce(reactive(picked("i_", INAME)), 500); won <- debounce(reactive(picked("w_", WNAME)), 500)
+ output$inc <- renderUI({ a <- ans(); on <- ion(); i <- if (all(on)) a$income else answer_income(a$h, MODEL, CPI, PHONE, names(on)[on])
+  tagList(p(class = "big", if (is.na(i$percentile)) "Too few similar households to rank your income. Try switching a trait to All." else if (i$percentile > 99) "Your income is above the 99th percentile." else if (i$percentile < 1) "Your income is below the 1st percentile." else sprintf("Your income is at the %s percentile (give or take %d).", ord(i$percentile), max(1, round(2 * i$se)))),
+   p(class = "note", sprintf("%s The middle one has %s; the middle half have %s to %s.", among(INAME, on, "households"), usd(i$p50), usd(i$p25), usd(i$p75)))) })
  observeEvent(input$zeros, for (k in OWN) if (is.na(input[[k]])) updateNumericInput(session, k, value = 0))
- wealth <- eventReactive(input$go, { h <- list(income = input$income, size = input$size, age = input$age, tenure = input$tenure, end_year = input$ey, end_month = input$em); tot <- ans()$spending; tot <- if (length(ans()$examples)) NA_real_ else tot$yours[tot$item == "total"]
-  o <- tryCatch(answer_wealth(h, setNames(lapply(OWN, function(k) input[[k]]), OWN), WEALTH, CPI, spending = tot), error = function(e) validate(need(FALSE, conditionMessage(e))))
-  pos <- function(k) isTRUE(input[[k]] > 0); o$note <- if (input$tenure == "renter" && (pos("a_home") || pos("d_home"))) "You chose Rent but entered a home value or mortgage. Change Home on the left if you own your home." else if (input$tenure == "owned" && pos("d_home")) "You chose Own, no mortgage but entered a mortgage. Change Home on the left." else if (input$tenure == "mortgage" && isTRUE(input$d_home == 0)) "You chose Own, with a mortgage but entered $0 owed on it. Change Home on the left if it is paid off."; o })
+ went <- eventReactive(input$go, { h <- list(income = input$income, size = input$size, age = input$age, tenure = input$tenure, end_year = input$ey, end_month = input$em); tot <- ans()$spending; tot <- if (length(ans()$examples)) NA_real_ else tot$yours[tot$item == "total"]
+  pos <- function(k) isTRUE(input[[k]] > 0); note <- if (input$tenure == "renter" && (pos("a_home") || pos("d_home"))) "You chose Rent but entered a home value or mortgage. Change Home on the left if you own your home." else if (input$tenure == "owned" && pos("d_home")) "You chose Own, no mortgage but entered a mortgage. Change Home on the left." else if (input$tenure == "mortgage" && isTRUE(input$d_home == 0)) "You chose Own, with a mortgage but entered $0 owed on it. Change Home on the left if it is paid off."
+  list(h = h, own = setNames(lapply(OWN, function(k) input[[k]]), OWN), tot = tot, note = note) })
+ wealth <- reactive({ e <- went(); on <- won(); o <- tryCatch(answer_wealth(e$h, e$own, WEALTH, CPI, spending = e$tot, similar = names(on)[on]), error = function(e) validate(need(FALSE, conditionMessage(e)))); o$note <- e$note; o$on <- on; o })
  output$wealth <- renderUI({ a <- wealth(); r <- a$ratio; nw <- a$table[1, ]
-  tagList(if (!is.null(a$note)) div(class = "warn", a$note), if (a$weak) div(class = "warn", strong("Weak comparison. "), "Too few families in the wealth survey resemble yours, so percentiles are hidden and the ranges are rough."),
+  tagList(if (!is.null(a$note)) div(class = "warn", a$note), if (a$weak) div(class = "warn", strong("Weak comparison. "), "Too few families in the wealth survey resemble yours, so percentiles are hidden and the ranges are rough. Try switching a trait to All."),
    if (!is.na(nw$percentile)) p(class = "big", if (nw$percentile > 99) "Your net worth is above the 99th percentile." else if (nw$percentile < 1) "Your net worth is below the 1st percentile." else sprintf("Your net worth is at the %s percentile (give or take %d).", ord(nw$percentile), max(1, round(2 * nw$se)))),
-   p(class = "note", "Among families of similar age, income, home type and size, nationwide. Bar: the middle half. Line: 10th to 90th percentile. Tick: the middle family. Dot: you. Equal steps multiply dollars; amounts below zero mean owing more than is owned."),
+   p(class = "note", among(WNAME, a$on, "families"), " Bar: the middle half. Line: 10th to 90th percentile. Tick: the middle family. Dot: you. Equal steps multiply dollars; amounts below zero mean owing more than is owned."),
    plotOutput("wplot", height = "520px"), tableOutput("wtab"),
-   if (!is.na(r$yours)) p(sprintf("Your debts are %s%% of your yearly income%s. The middle family's are %s%%; the middle half run from %s%% to %s%%.", format(round(r$yours), big.mark = ","), if (is.na(r$percentile)) "" else sprintf(", higher than about %d%% of similar families (give or take %d)", round(r$percentile), max(1, round(2 * r$se))), round(r$p50), round(r$p25), round(r$p75))),
+   if (!is.na(r$yours)) p(sprintf("Your debts are %s%% of your yearly income%s. The middle family's are %s%%; the middle half run from %s%% to %s%%.", format(round(r$yours), big.mark = ","), if (is.na(r$percentile)) "" else sprintf(", higher than about %d%% of these families (give or take %d)", round(r$percentile), max(1, round(2 * r$se))), round(r$p50), round(r$p25), round(r$p75))),
    if (!is.na(a$months)) p(sprintf("Your bank accounts would cover about %s months of the spending you entered.", format(round(a$months, 1), big.mark = ","))),
-   tags$ul(class = "note", tags$li(sprintf("From %d families in the Federal Reserve's 2025 Survey of Consumer Finances. These are not the households in the spending comparison.", a$families)),
+   tags$ul(class = "note", tags$li(sprintf("From %s families in the Federal Reserve's 2025 Survey of Consumer Finances. These are not the households in the spending comparison.", format(a$families, big.mark = ","))),
     tags$li("The survey file has no location, so an expensive area is compared with the whole country. This matters most for home value and mortgage."),
     tags$li("Dollars are adjusted for general inflation since 2025, not for changes in house or stock prices."),
     tags$li("Traditional pensions and future Social Security are not counted. Percentiles are least reliable for low incomes."))) })
@@ -104,7 +114,7 @@ server <- function(input, output, session) {
  output$wplot <- renderPlot({ r <- wealth()$table; r$lab <- factor(WLAB[r$item], rev(WLAB[W_ALL])); r$zero <- r$p75 == 0 & r$p25 == 0; d <- r[!r$zero, ]; b <- c(-1e5, -1e4, -1e3, 0, 1e3, 1e4, 1e5, 1e6, 1e7)
   p <- ggplot(d, aes(y = lab)) + geom_linerange(aes(xmin = wsc(p10), xmax = wsc(p90)), color = "#8fa3b5", linewidth = .8) + geom_linerange(aes(xmin = wsc(p25), xmax = wsc(p75)), color = "#9cc3de", linewidth = 6) + geom_point(aes(x = wsc(p50)), shape = 124, size = 6, color = "#1c5d8f") +
    scale_y_discrete(limits = levels(r$lab)) + scale_x_continuous(breaks = wsc(b), labels = c("-$100k", "-$10k", "-$1k", "$0", "$1k", "$10k", "$100k", "$1M", "$10M"), minor_breaks = NULL) + labs(x = NULL, y = NULL) + theme_minimal(base_size = 15) + theme(panel.grid.major.y = element_blank(), axis.text = element_text(color = "#1d2733"))
-  if (any(r$zero)) p <- p + geom_text(data = r[r$zero, ], aes(x = .35, label = sprintf("%d%% of similar families had none", round(100 - any))), hjust = 0, color = "#536170", size = 4.4)
+  if (any(r$zero)) p <- p + geom_text(data = r[r$zero, ], aes(x = .35, label = sprintf("%d%% of these families had none", round(100 - any))), hjust = 0, color = "#536170", size = 4.4)
   y <- r[!is.na(r$yours), ]; if (nrow(y)) p <- p + geom_point(data = y, aes(x = wsc(yours)), size = 4.5, color = "#c2410c"); p }, res = 96)
  output$wtab <- renderTable({ r <- wealth()$table
   rank <- ifelse(is.na(r$percentile), "", ifelse(r$yours == 0 & r$any < 99.5 & r$item != "networth", sprintf("none, like %d%%", round(100 - r$any)), sprintf("%s (±%d)", ifelse(r$percentile > 99, "above 99", ifelse(r$percentile < 1, "below 1", round(r$percentile))), pmax(1, round(2 * r$se)))))

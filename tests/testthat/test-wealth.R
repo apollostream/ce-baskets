@@ -13,3 +13,7 @@ test_that("dollars convert both ways", { f <- wealth_factor(cpi, 2026, 11); expe
 test_that("rare households get no percentile", { a <- answer_wealth(modifyList(h, list(age = 19, income = 900000, tenure = "owned", size = 9)), zero, m, cpi); expect_true(a$weak); expect_true(all(is.na(a$table$percentile))) })
 test_that("months of spending", expect_equal(answer_wealth(h, list(a_bank = 12000), m, cpi, spending = 48000)$months, 3))
 test_that("bad entries stop", { expect_error(answer_wealth(h, list(a_bank = -5), m, cpi), "positive"); expect_error(answer_wealth(h, list(zz = 5), m, cpi), "unknown") })
+test_that("switching every trait to all gives the whole nation", { a <- answer_wealth(h, zero, m, cpi, similar = character()); f <- wealth_factor(cpi, 2026, 11); expect_equal(a$families, 4360)
+  expect_equal(a$table$p50[1] * f, 215920, tolerance = .005); expect_false(a$weak) })
+test_that("home type alone pools every family of that type", { a <- answer_wealth(h, zero, m, cpi, similar = "home"); expect_equal(a$families, uniqueN(m$fam[m$X$tenure == "renter"])); expect_equal(a$table$any[a$table$item == "a_home"], 0) })
+test_that("ignoring age brings in other ages", { q <- w_traits(data.table(tenure = "renter", income = 60000, age = 25, size = 2)); dw <- W_DW; dw["age"] <- 0; g <- w_match(m$X, m$w, q, dw, fam = m$fam, ties = TRUE); expect_gt(sum(g$w * m$X$age[g$j]), 35) })
