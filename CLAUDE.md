@@ -27,6 +27,7 @@ This tool compares a U.S. household's income, spending, debts and net worth with
 
 - **Page only:** follow the README's quick start. Then `python web/tests/page.py` tests it (needs Playwright). No R is needed.
 - **R:** `rs.sh` and `run_tests.sh` expect micromamba at `.tools/bin/micromamba` and the environment in `.renv/`. Neither they nor the survey files are in git; see "Rebuilding" in the README.
+- **Setup:** `./setup_r.sh` installs the exact versions in `environment.linux-64.lock`. After changing `environment.yml`, test in a new environment and export the lock file again.
 - **Rebuild everything:** `./rebuild.sh` checks for the survey files, builds the models and `model.pack`, and runs the R tests. It replaces earlier results, but never runs the one-time tests.
 - **R against JavaScript:** the commands are in `web/README.md`. They need the built data.
 
@@ -40,5 +41,6 @@ BLS adds a year of spending data annually. The Federal Reserve repeats its wealt
 4. **Dollars:** spending is matched in 2024 dollars and wealth in 2025 dollars. Search for both years in `R/` and `data-raw/` before changing either.
 5. **Prices:** update the files in `data/prices/` (sources in `data-raw/SOURCES.md`). The last month allowed is also set in `web/app.js` (`LAST`), and the last year in `data-raw/build_web.R`.
 6. **Wealth files:** names and the base year are in `R/wealth.R` and `data-raw/build_wealth.R`. Match the Fed's published tables first.
-7. **Words and numbers:** update the years in `web/index.html`, `web/app.js`, the README and `docs/`, the opening example (`PUZZLE` in `web/app.js`) and the charts.
-8. **The film:** `video/kit/rebuild.sh` downloads the live `model.pack` and checks its checksum. Before publishing new data, save the old file somewhere permanent and point the script to it.
+7. **Checksums:** build with `./rebuild.sh --new-data`. Once the results are checked, update `data-raw/survey-files.sha256` and `data-raw/model.pack.sha256`, and the file lists in `rebuild.sh` and `data-raw/SOURCES.md`.
+8. **Words and numbers:** update the years in `web/index.html`, `web/app.js`, the README and `docs/`, the opening example (`PUZZLE` in `web/app.js`) and the charts.
+9. **The film:** `video/kit/rebuild.sh` downloads the live `model.pack` and checks its checksum. Before publishing new data, save the old file somewhere permanent and point the script to it.

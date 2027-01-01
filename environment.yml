@@ -1,3 +1,4 @@
+# The packages asked for. setup_r.sh installs the exact versions in environment.linux-64.lock.
 name: ce-baskets
 channels: [conda-forge]
 dependencies:

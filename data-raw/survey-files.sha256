@@ -1,0 +1,19 @@
+# SHA-256 of the survey files the published models were built from. rebuild.sh checks these before it starts.
+# A mismatch means a damaged download, or a file that its publisher has revised since December 2026.
+9b449829fd10ee71227a3de044e6b6d67e568cc7c02a759dda14e4b0278697f0  data/raw/intrvw21.zip
+c99a2f47c0084b7a88812b34c56a1a288be2798ff010b2b59dcf87e072773e17  data/raw/intrvw22.zip
+97e9a17edeee28e77a3fd5a7d874e5f4b9034222be204e25b0d902f4c82235ac  data/raw/intrvw23.zip
+421ec90c2b8469c10f91eac27988f65f5d09fcfa9944e5069bb00b5460677f26  data/raw/intrvw24.zip
+d68d09c237cd14a1c6992f902f972662b40d283e63877e90932a17f5674c2038  data/raw/intrvw25.zip
+431849bb402214f0e001a17c23193b198939cbdeaa8d5ea8c5b71789cb15e45c  data/raw/diary21.zip
+c285e72fd7513c78caa158c75975c5b03e91049a9ffe9ee6d41966dc4ef20963  data/raw/diary22.zip
+d9990b92f4cc6546e3d6d7a1354300ef953ffca412d90cdb41c75372f90b94d6  data/raw/diary23.zip
+99c63fa8eb1e228719b979d267a1745331716caad8981bf5cda700355adda9d1  data/raw/diary24.zip
+6140fe25bdfa85b7f341afad40e75a0c23ca552c6cecc0b2438837003455a89c  data/raw/diary25.zip
+4e872e7be2ce0923dfa3e7b82f81d28e21d166946a6b390f0b8ee25a42dcc833  data/raw/stubs.zip
+05640c17c51547efd7ee9fb4c4e22e5c9062f6988d2c4b75e7013e27ad7ff6b5  data/raw/cu-income-quintiles-before-taxes-2024.xlsx
+9d7cbb5437dd975b918d11c454e74c626e9809e1418887ae05da00a7b35c0843  data/raw/cu-region-1-year-average-2024.xlsx
+183d1ecb39c83bd3c5bd7d69ee28ae2f96a23c2d8311650126c3c3bdbc126fb8  data/raw/scf/scfp2025excel.zip
+c4010bd5decaa13d5d027862ed4b6c41b4106925089290f879749f8f5a467741  data/raw/scf/scf2025s.zip
+24a91e287a120e82fc1a1fa5521951dc173c72923ae5ed4d7e5c41d3ccc5c6e4  data/raw/scf/scf2025rw1s.zip
+588a6a2d4f83e7c53c9d75ce4271da143d6c74bee49879a81a37e546da1c91ae  data/raw/scf/2025_tables1_2_stderrs.xlsx
