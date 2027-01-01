@@ -1,0 +1,39 @@
+# Notes for Claude Code
+
+This tool compares a U.S. household's income, spending, debts and net worth with similar households. `README.md` explains what it does; `docs/methods.md` and `docs/model.md` explain how.
+
+## What is current
+
+- `R/` and `data-raw/`: **current.** They turn the survey files into the models and hold the reference version of every calculation. New survey data enter here.
+- `web/`: **current.** The public page. `web/engine.js` repeats the calculations of `R/answer.R` and `R/wealth.R` in JavaScript.
+- `app/` and `start.sh`: **retired.** The original R page. Nothing else uses it. Don't add features to it, and don't take its retirement as a reason to remove R code elsewhere.
+- `docs/design/`: **history.** Written before the tool was built. Not instructions.
+
+## Rules
+
+- **Don't open `private/`.** It can hold someone's real finances.
+- **Don't run `publish_web.sh` unless asked.** It replaces the live page.
+- **Change a calculation in both R and JavaScript,** then compare them with `web/tests/reference.R` and `web/tests/check.js`.
+- **Blank means unknown; 0 means none.** Never fill a blank with 0.
+- **Entries must not leave the browser.** Keep the content security policy in `web/index.html`, and add no outside scripts, fonts or analytics.
+- **Don't script downloads from www.bls.gov.** It refuses them. Ask the user to download the files by hand.
+- **The 2024 test was run once, on purpose.** `final_test()` refuses to run again. Don't delete its result to get another try.
+
+## Running and testing
+
+- **Page only:** follow the README's quick start. Then `python web/tests/page.py` tests it (needs Playwright). No R is needed.
+- **R:** `rs.sh` and `run_tests.sh` expect micromamba at `.tools/bin/micromamba` and the environment in `.renv/`. Neither they nor the survey files are in git; see "Rebuilding" in the README.
+- **R against JavaScript:** the commands are in `web/README.md`. They need the built data.
+
+## When new data come out
+
+BLS adds a year of spending data annually. The Federal Reserve repeats its wealth survey every three years. Survey years are written into the code, so a new file is not picked up by itself.
+
+1. **Spending files:** extend the years in `R/load.R`, `R/baskets.R` and `data-raw/build_cache.R`. Check the new dictionary for changed codes.
+2. **Reproduce first:** match the newly published BLS tables with `data-raw/run_reproduction.R` before fitting anything.
+3. **Test on a new year:** `R/split.R` trains on households ending before 2024 and tests on 2024. Agree with the user which new year to hold out, before looking at its results. The shipped model is then refitted on training and test years together.
+4. **Dollars:** spending is matched in 2024 dollars and wealth in 2025 dollars. Search for both years in `R/` and `data-raw/` before changing either.
+5. **Prices:** update the files in `data/prices/` (sources in `data-raw/SOURCES.md`). The last month allowed is also set in `web/app.js` (`LAST`), and the last year in `data-raw/build_web.R`.
+6. **Wealth files:** names and the base year are in `R/wealth.R` and `data-raw/build_wealth.R`. Match the Fed's published tables first.
+7. **Words and numbers:** update the years in `web/index.html`, `web/app.js`, the README and `docs/`, the opening example (`PUZZLE` in `web/app.js`) and the charts.
+8. **The film:** `video/kit/rebuild.sh` downloads the live `model.pack` and checks its checksum. Before publishing new data, save the old file somewhere permanent and point the script to it.

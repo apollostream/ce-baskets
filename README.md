@@ -169,13 +169,15 @@ Error is measured by quantile loss, a proper scoring rule ([Gneiting and Raftery
 5. Run the tests with `./run_tests.sh`.
 6. Pack the models for the browser page with `./rs.sh data-raw/build_web.R`.
 
+If you use Claude Code, [`CLAUDE.md`](CLAUDE.md) gives it the project's rules and the steps for adding a new year of data. Try asking it to explain how a percentile is calculated.
+
 | Folder | Contents |
 |---|---|
-| `R/` | Loading, prices, models, scoring and answers |
+| `R/` | Loading, prices, models, scoring and answers: the source of every number on the page |
 | `web/` | [The page](web/README.md), [published here](https://apollostream.github.io/ce-baskets/) |
 | `data-raw/` | Build, test and chart scripts |
-| `docs/` | [Methods](docs/methods.md), [model in equations](docs/model.md), [spending results](docs/results.md), [BLS check](docs/reproduction-2024.md), [net worth](docs/wealth.md), and result tables |
-| `app/` | The original R page, no longer updated |
+| `docs/` | [Methods](docs/methods.md), [model in equations](docs/model.md), [spending results](docs/results.md), [BLS check](docs/reproduction-2024.md), [net worth](docs/wealth.md), and result tables; also the original designs for [spending](docs/design/spending.md) and [net worth](docs/design/net-worth.md) |
+| `app/` | The original R page, no longer updated. The R code in the other folders is still in use. |
 
 ## License
 

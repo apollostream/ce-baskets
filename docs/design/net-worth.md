@@ -1,5 +1,7 @@
 # Net worth and debt: design
 
+*Written before the tool was built and kept as a record. The [README](../../README.md) and the [methods page](../methods.md) describe the current version.*
+
 **Purpose.** Show where a household's net worth, debts and assets fall among similar households. Approved by the author on 2026-12-31.
 
 **Source.** Survey of Consumer Finances 2025 (Federal Reserve): summary extract, 999 replicate weights, and family size (X7001) from the full public file. The Consumer Expenditure Survey was rejected: about 4 in 10 retirement balances and 3 in 10 bank balances have no usable amount.

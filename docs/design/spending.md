@@ -1,5 +1,7 @@
 # Household spending comparison: design
 
+*Written before the tool was built and kept as a record. The [README](../../README.md) and the [methods page](../methods.md) describe the current version.*
+
 Status: the ten-step plan was approved on 2026-12-30, with log scales requested where they fit. Items marked **[call]** are choices made while writing this document.
 
 ## Intent
