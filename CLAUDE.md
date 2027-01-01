@@ -13,7 +13,11 @@ This tool compares a U.S. household's income, spending, debts and net worth with
 
 - **Don't open `private/`.** It can hold someone's real finances.
 - **Don't run `publish_web.sh` unless asked.** It replaces the live page.
-- **Change a calculation in both R and JavaScript,** then compare them with `web/tests/reference.R` and `web/tests/check.js`.
+- **Work out which kind of change it is:**
+  - Looks, wording, controls, or another way to show the same numbers: `web/` only. Leave R alone.
+  - A new or changed calculation: both `web/engine.js` and `R/`. Then compare them with `web/tests/reference.R` and `web/tests/check.js`, adding the new number to both files. Without this, nothing independent checks the JavaScript.
+  - A new category, trait, model or survey year: R first, then `data-raw/build_web.R`, then the JavaScript, then compare.
+  - Never `app/`.
 - **Blank means unknown; 0 means none.** Never fill a blank with 0.
 - **Entries must not leave the browser.** Keep the content security policy in `web/index.html`, and add no outside scripts, fonts or analytics.
 - **Don't script downloads from www.bls.gov.** It refuses them. Ask the user to download the files by hand.

@@ -15,6 +15,16 @@ A plain web page that repeats the calculations in `R/`, which remain the referen
 | `app.js`, `index.html`, `app.css` | Form, results, saving |
 | `fonts/` | Public Sans, under the SIL Open Font License |
 
+## Changing the page
+
+| Change | Where |
+|---|---|
+| Looks, wording, buttons, or another way to show the same numbers | `web/` only |
+| A new or changed calculation from data the page already has | `engine.js` and the matching code in `R/`, then compare the two (see [Checks](#checks)) |
+| A new spending category, trait, model or survey year | R first: refit, run `data-raw/build_web.R` to rebuild `model.pack`, then update the JavaScript and compare |
+
+The page would run without the matching R code, but then nothing independent would check its numbers. The old R page in `app/` never needs updating.
+
 ## Privacy
 
 - The content security policy in `index.html` blocks connections to any other site. The worker is started from a blob so that the same policy covers it.
