@@ -20,14 +20,14 @@ National averages can't answer that. They mix renters with owners, retirees with
 
 ## Quick start
 
-Most people only need the [page](https://apollostream.github.io/ce-baskets/). To run the R version on your own computer:
+Open the [page](https://apollostream.github.io/ce-baskets/). There is nothing to install, and all calculations run in your browser.
+
+To run it from your own copy of this repository, download the data file (7 MB) once, then start the page. You need Python 3.
 
 ```bash
-./start.sh          # then open http://127.0.0.1:7788
-./run_tests.sh      # run the tests
+curl --create-dirs -o web/data/model.pack https://apollostream.github.io/ce-baskets/data/model.pack
+./start_web.sh      # then open http://127.0.0.1:7790
 ```
-
-`start.sh` needs the R environment in `.renv/` and the built files in `data/derived/`. Neither is stored in git; see [Rebuilding](#rebuilding-from-the-source-data).
 
 ## Using the page
 
@@ -52,7 +52,7 @@ Other controls:
 - **Similar / All** switches, for income and for net worth: match on a trait, or ignore it.
 - **Dollars / Percent of total spending.**
 - **Use lower, middle or higher:** fills the form with an example budget as a starting point. Example amounts show as hollow dots, and percentiles that use them carry an asterisk.
-- **Save my entries in this browser:** off unless you tick it. Entries stay in that browser, unencrypted, until you press **Delete saved entries**, so don't save them on a shared computer. (The R version saves to a file in `private/` instead, which is never committed to git.)
+- **Save my entries in this browser:** off unless you tick it. Entries stay in that browser, unencrypted, until you press **Delete saved entries**, so don't save them on a shared computer.
 
 ## Reading the results
 
@@ -166,15 +166,16 @@ Error is measured by quantile loss, a proper scoring rule ([Gneiting and Raftery
 2. Download the BLS files by hand into `data/raw/`, because BLS refuses scripted downloads: from [Public Use Microdata][pumd], the Interview and Diary CSV files for 2021 to 2025, the variable dictionary and the hierarchical grouping ("stub") files. Also get the 2024 tables by income quintile and by region.
 3. Download the Federal Reserve files listed in [`data-raw/SOURCES.md`](data-raw/SOURCES.md) into `data/raw/scf/`.
 4. Run each script, in order, with `./rs.sh data-raw/<name>`: `run_reproduction.R`, `build_cache.R`, `build_baskets.R`, `build_model.R`, `build_wealth.R`, `figures.R`.
+5. Run the tests with `./run_tests.sh`.
+6. Pack the models for the browser page with `./rs.sh data-raw/build_web.R`.
 
 | Folder | Contents |
 |---|---|
 | `R/` | Loading, prices, models, scoring and answers |
-| `app/` | The page |
-| `web/` | [The browser version](web/README.md): the same comparison calculated in the browser, and [published here](https://apollostream.github.io/ce-baskets/) |
+| `web/` | [The page](web/README.md), [published here](https://apollostream.github.io/ce-baskets/) |
 | `data-raw/` | Build, test and chart scripts |
 | `docs/` | [Methods](docs/methods.md), [model in equations](docs/model.md), [spending results](docs/results.md), [BLS check](docs/reproduction-2024.md), [net worth](docs/wealth.md), and result tables |
-| `private/` | Your saved entries, never committed |
+| `app/` | The original R page, no longer updated |
 
 ## License
 
@@ -205,7 +206,7 @@ These are the main papers. [The model page](docs/model.md#10-sources-for-the-met
 
 **Software**
 
-- [ranger][ranger], a fast random forest (Wright and Ziegler, 2017); [drf][drf], distributional random forests; [bnlearn][bnlearn], Bayesian networks; [Shiny][shiny], the page.
+- [ranger][ranger], a fast random forest (Wright and Ziegler, 2017); [drf][drf], distributional random forests; [bnlearn][bnlearn], Bayesian networks.
 
 **Similar tools**
 
@@ -232,6 +233,5 @@ Results here have not been compared with either tool.
 [ranger]: https://www.jstatsoft.org/article/view/v077i01
 [drf]: https://arxiv.org/abs/2005.14458
 [bnlearn]: https://www.bnlearn.com/
-[shiny]: https://cran.r-project.org/package=shiny
 [pfd]: https://personalfinancedata.com/compare-your-expenses-to-the-national-average-by-age/
 [bp]: https://biggerpocketsmoney.com/budget/
