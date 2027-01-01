@@ -163,8 +163,8 @@ Error is measured by quantile loss, a proper scoring rule ([Gneiting and Raftery
 ## Rebuilding from the source data
 
 1. Create the R environment from `environment.yml` in `.renv/`, then add the two CRAN packages named at the end of that file.
-2. Download the BLS files by hand into `data/raw/`, because BLS refuses scripted downloads: from [Public Use Microdata][pumd], the Interview and Diary CSV files for 2021 to 2025, the variable dictionary and the hierarchical grouping ("stub") files. Also get the 2024 tables by income quintile and by region.
-3. Download the Federal Reserve files listed in [`data-raw/SOURCES.md`](data-raw/SOURCES.md) into `data/raw/scf/`.
+2. Download the BLS files listed in [`data-raw/SOURCES.md`](data-raw/SOURCES.md#consumer-expenditure-surveys-dataraw-retrieved-2026-12-30) into `data/raw/`, by hand, because BLS refuses scripted downloads. The list gives each filename and address: the Interview and Diary files for 2021 to 2025 and the grouping ("stub") files from [Public Use Microdata][pumd], and two published 2024 tables.
+3. Download the Federal Reserve files listed in [the same place](data-raw/SOURCES.md#survey-of-consumer-finances-2025-datarawscf-retrieved-2026-12-31) into `data/raw/scf/`.
 4. Run each script, in order, with `./rs.sh data-raw/<name>`: `run_reproduction.R`, `build_cache.R`, `build_baskets.R`, `build_model.R`, `build_wealth.R`, `figures.R`.
 5. Run the tests with `./run_tests.sh`.
 6. Pack the models for the browser page with `./rs.sh data-raw/build_web.R`.
