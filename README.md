@@ -162,12 +162,21 @@ Error is measured by quantile loss, a proper scoring rule ([Gneiting and Raftery
 
 ## Rebuilding from the source data
 
-1. Create the R environment from `environment.yml` in `.renv/`, then add the two CRAN packages named at the end of that file.
+1. Install [micromamba](https://mamba.readthedocs.io/en/latest/installation/micromamba-installation.html) inside the project and create the R environment. These commands are for 64-bit Linux, including WSL:
+
+   ```bash
+   mkdir -p .tools/bin
+   curl -fsSL https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C .tools bin/micromamba
+   MAMBA_ROOT_PREFIX=.tools/mamba .tools/bin/micromamba create -y -p ./.renv -f environment.yml
+   ./rs.sh -e 'install.packages("drf", repos = "https://cloud.r-project.org")'
+   ```
+
 2. Download the BLS files listed in [`data-raw/SOURCES.md`](data-raw/SOURCES.md#consumer-expenditure-surveys-dataraw-retrieved-2026-12-30) into `data/raw/`, by hand, because BLS refuses scripted downloads. The list gives each filename and address: the Interview and Diary files for 2021 to 2025 and the grouping ("stub") files from [Public Use Microdata][pumd], and two published 2024 tables.
 3. Download the Federal Reserve files listed in [the same place](data-raw/SOURCES.md#survey-of-consumer-finances-2025-datarawscf-retrieved-2026-12-31) into `data/raw/scf/`.
-4. Run each script, in order, with `./rs.sh data-raw/<name>`: `run_reproduction.R`, `build_cache.R`, `build_baskets.R`, `build_model.R`, `build_wealth.R`, `figures.R`.
-5. Run the tests with `./run_tests.sh`.
-6. Pack the models for the browser page with `./rs.sh data-raw/build_web.R`.
+4. Run `./rebuild.sh`. It checks that the files are there, builds the models, packs them for the browser page as `web/data/model.pack`, and runs the R tests. It replaces earlier results in `data/derived/`.
+5. Compare the JavaScript with R, using the commands in [`web/README.md`](web/README.md#checks).
+
+To redraw the charts, run `./rs.sh data-raw/figures.R`. Three of them need saved results from tests that were run once, on purpose, and are not in git; without those results the script leaves the three charts as they are. The rebuild does not run those tests.
 
 If you use Claude Code, [`CLAUDE.md`](CLAUDE.md) gives it the project's rules and the steps for adding a new year of data. Try asking it to explain how a percentile is calculated.
 

@@ -27,6 +27,7 @@ This tool compares a U.S. household's income, spending, debts and net worth with
 
 - **Page only:** follow the README's quick start. Then `python web/tests/page.py` tests it (needs Playwright). No R is needed.
 - **R:** `rs.sh` and `run_tests.sh` expect micromamba at `.tools/bin/micromamba` and the environment in `.renv/`. Neither they nor the survey files are in git; see "Rebuilding" in the README.
+- **Rebuild everything:** `./rebuild.sh` checks for the survey files, builds the models and `model.pack`, and runs the R tests. It replaces earlier results, but never runs the one-time tests.
 - **R against JavaScript:** the commands are in `web/README.md`. They need the built data.
 
 ## When new data come out
