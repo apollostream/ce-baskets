@@ -33,11 +33,21 @@ The page would run without the matching R code, but then nothing independent wou
 
 ## Checks
 
+`check.js` and `inputs.js` need [Node](https://nodejs.org/); version 24 is the one tested. `page.py` needs Python 3, Playwright and the copy of Chromium that Playwright downloads. To install Playwright in `.venv/` and get its browser, once:
+
 ```bash
-./rs.sh web/tests/reference.R     # answers from the R app, about 3 minutes
+python3 -m venv .venv
+.venv/bin/pip install playwright==1.66.1
+.venv/bin/playwright install chromium     # if the browser then lacks system libraries: sudo .venv/bin/playwright install-deps chromium
+```
+
+Then, from the top folder of the repository:
+
+```bash
+./rs.sh web/tests/reference.R     # answers from R; about 5 minutes, using 5 processor cores
 node web/tests/check.js           # compare; or one part: exact, spending, housing
 node web/tests/inputs.js          # the engine refuses bad entries; needs only model.pack
-python web/tests/page.py          # behaviour in Chromium (needs playwright)
+.venv/bin/python web/tests/page.py   # behaviour in Chromium
 ```
 
 R's answers are in `web/tests/reference/`, so `check.js` needs only `model.pack`. Run `reference.R` again after any change to the R calculations, the models or the data, and commit what it writes. It also makes the file for the check of the trees, which is too large for git; without it that one check is skipped.

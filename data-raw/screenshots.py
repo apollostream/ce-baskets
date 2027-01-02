@@ -1,5 +1,5 @@
 """Screenshots of the browser page for the docs, with its fictional family.
-Start ./start_web.sh first, then: python data-raw/screenshots.py   (needs playwright)"""
+Start ./start_web.sh first, then: .venv/bin/python data-raw/screenshots.py   (setup: web/README.md, Checks)"""
 from playwright.sync_api import sync_playwright
 D = "docs/figures/"
 with sync_playwright() as p:

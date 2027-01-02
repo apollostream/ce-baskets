@@ -1,6 +1,6 @@
 # Trial: pack the shipped models for a browser. Leaf membership is left out; the browser rebuilds it.
 source("R/run_models.R"); for (f in c("model_joint", "compare", "answer", "wealth")) source(paste0("R/", f, ".R"))
-M <- readRDS("data/derived/model.rds"); W <- readRDS("data/derived/wealth.rds"); O <- "data/derived/web"; n <- length(M$w); parts <- list()
+M <- readRDS("data/derived/model.rds"); W <- readRDS("data/derived/wealth.rds"); O <- "data/derived/web"; dir.create(O, FALSE, TRUE); n <- length(M$w); parts <- list()
 put <- function(name, x, type) { f <- file(file.path(O, paste0(name, ".bin")), "wb"); on.exit(close(f))
   if (type == "f32") writeBin(as.numeric(x), f, size = 4) else if (type == "f64") writeBin(as.numeric(x), f) else writeBin(as.integer(x), f, size = c(u8 = 1, u16 = 2, i32 = 4)[[type]])
   parts[[name]] <<- list(type = type, n = length(x)) }

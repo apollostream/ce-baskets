@@ -23,27 +23,27 @@ BLS refuses scripted downloads, so open each address in a browser. The microdata
 | `intrvw25.zip` | Interview survey, 2025, CSV | Yes | https://www.bls.gov/cex/pumd/data/csv/intrvw25.zip |
 | `diary21.zip` | Diary survey, 2021, CSV | Yes | https://www.bls.gov/cex/pumd/data/comma/diary21.zip |
 | `diary22.zip` | Diary survey, 2022, CSV | Yes | https://www.bls.gov/cex/pumd/data/csv/diary22.zip |
-| `diary23.zip` | Diary survey, 2023, CSV | Yes | https://www.bls.gov/cex/pumd/data/csv/diary23.zip (inferred) |
-| `diary24.zip` | Diary survey, 2024, CSV | Yes | https://www.bls.gov/cex/pumd/data/csv/diary24.zip (inferred) |
-| `diary25.zip` | Diary survey, 2025, CSV | Yes | https://www.bls.gov/cex/pumd/data/csv/diary25.zip (inferred) |
+| `diary23.zip` | Diary survey, 2023, CSV | Yes | https://www.bls.gov/cex/pumd/data/csv/diary23.zip |
+| `diary24.zip` | Diary survey, 2024, CSV | Yes | https://www.bls.gov/cex/pumd/data/csv/diary24.zip |
+| `diary25.zip` | Diary survey, 2025, CSV | Yes | https://www.bls.gov/cex/pumd/data/csv/diary25.zip |
 | `stubs.zip` | Hierarchical grouping ("stub") files | Yes | https://www.bls.gov/cex/pumd/stubs.zip |
 | `cu-income-quintiles-before-taxes-2024.xlsx` | Published 2024 table by income quintile | Yes, for `run_reproduction.R` | https://www.bls.gov/cex/tables/calendar-year/mean-item-share-average-standard-error/cu-income-quintiles-before-taxes-2024.xlsx |
 | `cu-region-1-year-average-2024.xlsx` | Published 2024 table by region | Yes, for `run_reproduction.R` | https://www.bls.gov/cex/tables/calendar-year/mean-item-share-average-standard-error/cu-region-1-year-average-2024.xlsx |
 | `ce-pumd-interview-diary-dictionary.xlsx` | Variable names and codes | No, reference only | https://www.bls.gov/cex/pumd/ce-pumd-interview-diary-dictionary.xlsx |
 | `CE-Integrated-Mean-and-SE-2025-Adjusted.zip` | Integrated means and standard errors, 2025 | No, not used | https://www.bls.gov/cex/pumd/CE-Integrated-Mean-and-SE-2025-Adjusted.zip |
 
-The addresses are the ones recorded by the browser when the files were downloaded, except those marked "inferred", which were not recorded and follow the pattern of `diary22.zip`. Note that the 2021 files are in `comma/`, not `csv/`.
+The addresses are the ones recorded by the browser when the files were downloaded, except those of `diary23.zip`, `diary24.zip` and `diary25.zip`, which were confirmed by opening them in a browser on 2027-01-02. Note that the 2021 files are in `comma/`, not `csv/`.
 
 ## Survey of Consumer Finances 2025: `data/raw/scf/` (retrieved 2026-12-31)
 
-All are from https://www.federalreserve.gov/econres/scfindex.htm. Leave the zip files zipped.
+All are linked from https://www.federalreserve.gov/econres/scfindex.htm. The addresses were checked on 2027-01-02, and the files there had the same sizes as the ones used here. Leave the zip files zipped.
 
-| File | Contents | Read by the code? |
-|---|---|---|
-| `scfp2025excel.zip` | Summary variables, CSV | Yes |
-| `scf2025s.zip` | Full public data, Stata version | Yes |
-| `scf2025rw1s.zip` | Replicate weights, Stata version | Yes |
-| `2025_tables1_2_stderrs.xlsx` | Published tables 1 and 2 with standard errors | Yes, for the check in `build_wealth.R` |
-| `codebk2025.txt` | Codebook | No, reference only |
-| `bulletin.macro.txt` | Definitions of the summary variables | No, reference only |
-| `scf2025_tables_public_real_historical.xlsx` | Published historical tables | No, reference only |
+| File | Contents | Read by the code? | Address |
+|---|---|---|---|
+| `scfp2025excel.zip` | Summary variables, CSV | Yes | https://www.federalreserve.gov/econres/files/scfp2025excel.zip |
+| `scf2025s.zip` | Full public data, Stata version | Yes | https://www.federalreserve.gov/econres/files/scf2025s.zip |
+| `scf2025rw1s.zip` | Replicate weights, Stata version | Yes | https://www.federalreserve.gov/econres/files/scf2025rw1s.zip |
+| `2025_tables1_2_stderrs.xlsx` | Published tables 1 and 2 with standard errors | Yes, for the check in `build_wealth.R` | https://www.federalreserve.gov/econres/files/2025_tables1_2_stderrs.xlsx |
+| `codebk2025.txt` | Codebook | No, reference only | https://www.federalreserve.gov/econres/files/codebk2025.txt |
+| `bulletin.macro.txt` | Definitions of the summary variables | No, reference only | https://www.federalreserve.gov/econres/files/bulletin.macro.txt |
+| `scf2025_tables_public_real_historical.xlsx` | Published historical tables | No, reference only | https://www.federalreserve.gov/econres/files/scf2025_tables_public_real_historical.xlsx |

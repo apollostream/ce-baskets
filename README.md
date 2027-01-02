@@ -165,10 +165,12 @@ Error is measured by quantile loss, a proper scoring rule ([Gneiting and Raftery
 1. Run `./setup_r.sh`. It installs R and its packages inside the project, at the exact versions in `environment.linux-64.lock`, for 64-bit Linux, including WSL. On other systems, start from `environment.yml`; the scripts expect micromamba at `.tools/bin/micromamba`. Allow about 3 GB of disk space.
 2. Download the BLS files listed in [`data-raw/SOURCES.md`](data-raw/SOURCES.md#consumer-expenditure-surveys-dataraw-retrieved-2026-12-30) into `data/raw/`, by hand, because BLS refuses scripted downloads. The list gives each filename and address: the Interview and Diary files for 2021 to 2025 and the grouping ("stub") files from [Public Use Microdata][pumd], and two published 2024 tables.
 3. Download the Federal Reserve files listed in [the same place](data-raw/SOURCES.md#survey-of-consumer-finances-2025-datarawscf-retrieved-2026-12-31) into `data/raw/scf/`.
-4. Run `./rebuild.sh`. It checks the files against the checksums in `data-raw/survey-files.sha256`, builds the models, packs them for the browser page as `web/data/model.pack`, and runs the R tests. It says at the end whether `model.pack` is identical to the published one. It replaces earlier results in `data/derived/`.
+4. Run `./rebuild.sh`. It checks the files against the checksums in `data-raw/survey-files.sha256`, builds the models, packs them for the browser page as `web/data/model.pack`, and runs the R tests. It says at the end whether `model.pack` is identical to the published one. It replaces earlier results in `data/derived/`. It takes about 2 minutes on a 6-core computer. These messages are normal:
+   - in `build_wealth`, "NAs introduced by coercion": the Fed's table has text in some cells;
+   - in the tests, two warnings about "levels that are not observed in the data", and one skipped test that needs the "holdout list" from a one-time test.
 5. Compare the JavaScript with R, using the commands in [`web/README.md`](web/README.md#checks).
 
-To redraw the charts, run `./rs.sh data-raw/figures.R`. Three of them need saved results from tests that were run once, on purpose, and are not in git; without those results the script leaves the three charts as they are. The rebuild does not run those tests.
+To redraw the charts, run `./rs.sh data-raw/figures.R`. Three of them need saved results from tests that were run once, on purpose, and are not in git; without those results the script leaves the three charts as they are. The rebuild does not run those tests, and you shouldn't either: `data-raw/final.R` and `data-raw/wealth_final.R` score the finished method on households set aside for a single use. They refuse to run twice only where the first result is saved, so nothing stops them in a fresh copy.
 
 If you use Claude Code, [`CLAUDE.md`](CLAUDE.md) gives it the project's rules and the steps for adding a new year of data. Try asking it to explain how a percentile is calculated.
 

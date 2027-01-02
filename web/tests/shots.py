@@ -1,4 +1,4 @@
-"""Screenshots of the browser page with the fictional family: python web/tests/shots.py OUTDIR"""
+"""Screenshots of the browser page with the fictional family: .venv/bin/python web/tests/shots.py OUTDIR"""
 import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
 ROOT, OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..")), sys.argv[1]

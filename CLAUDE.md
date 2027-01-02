@@ -21,11 +21,11 @@ This tool compares a U.S. household's income, spending, debts and net worth with
 - **Blank means unknown; 0 means none.** Never fill a blank with 0.
 - **Entries must not leave the browser.** Keep the content security policy in `web/index.html`, and add no outside scripts, fonts or analytics.
 - **Don't script downloads from www.bls.gov.** It refuses them. Ask the user to download the files by hand.
-- **The 2024 test was run once, on purpose.** `final_test()` refuses to run again. Don't delete its result to get another try.
+- **The 2024 test was run once, on purpose.** `final_test()` refuses to run again, but only where its saved result exists, and that is not in git. **In a fresh copy nothing stops it, so don't run `data-raw/final.R` or `data-raw/wealth_final.R`.** Don't delete a saved result to get another try.
 
 ## Running and testing
 
-- **Page only:** follow the README's quick start. Then `python web/tests/page.py` tests it (needs Playwright). No R is needed.
+- **Page only:** follow the README's quick start. Then `.venv/bin/python web/tests/page.py` tests it. `web/README.md` says how to install Playwright and which Node version the other checks use. No R is needed.
 - **R:** `rs.sh` and `run_tests.sh` expect micromamba at `.tools/bin/micromamba` and the environment in `.renv/`. Neither they nor the survey files are in git; see "Rebuilding" in the README.
 - **Setup:** `./setup_r.sh` installs the exact versions in `environment.linux-64.lock`. After changing `environment.yml`, test in a new environment and export the lock file again.
 - **Rebuild everything:** `./rebuild.sh` checks for the survey files, builds the models and `model.pack`, and runs the R tests. It replaces earlier results, but never runs the one-time tests.

@@ -14,4 +14,4 @@ Not covered: income and net worth calculations, the housing option, example budg
 
 Leaf membership is not in the download. The browser rebuilds it by dropping every household down every tree. Split points need full precision: at single precision, 42 placements differed.
 
-Run: `./rs.sh experiments/browser-trial/export.R`, then `node experiments/browser-trial/check.js` and `python experiments/browser-trial/speed.py` (needs playwright).
+Run, after a [rebuild](../../README.md#rebuilding-from-the-source-data): `./rs.sh experiments/browser-trial/export.R`, then `node experiments/browser-trial/check.js` and `.venv/bin/python experiments/browser-trial/speed.py` ([setup](../../web/README.md#checks)).

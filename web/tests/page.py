@@ -1,4 +1,4 @@
-"""Behaviour of the browser page. python web/tests/page.py [part ...]   Parts: puzzle entries budgets saving privacy phone (default: all)"""
+"""Behaviour of the browser page. .venv/bin/python web/tests/page.py [part ...]   Parts: puzzle entries budgets saving privacy phone (default: all)"""
 import functools, http.server, os, re, sys, threading, time
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..")); LOG, bad = [], []
