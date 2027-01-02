@@ -10,7 +10,7 @@ A plain web page that repeats the calculations in `R/`, which remain the referen
 
 | File | Contents |
 |---|---|
-| `engine.js` | The calculations, the same method as `R/answer.R` and `R/wealth.R` |
+| `engine.js` | The calculations, the same method as `R/answer.R` and `R/wealth.R`. [How to use it in another app](../docs/engine.md) |
 | `worker.js` | Runs them away from the page: answers first, margins after |
 | `app.js`, `index.html`, `app.css` | Form, results, saving |
 | `fonts/` | Public Sans, under the SIL Open Font License |

@@ -177,7 +177,7 @@ If you use Claude Code, [`CLAUDE.md`](CLAUDE.md) gives it the project's rules an
 | `R/` | Loading, prices, models, scoring and answers: the source of every number on the page |
 | `web/` | [The page](web/README.md), with [what to edit for each kind of change](web/README.md#changing-the-page); [published here](https://apollostream.github.io/ce-baskets/) |
 | `data-raw/` | Build, test and chart scripts |
-| `docs/` | [Methods](docs/methods.md), [model in equations](docs/model.md), [spending results](docs/results.md), [BLS check](docs/reproduction-2024.md), [net worth](docs/wealth.md), and result tables; also the original designs for [spending](docs/design/spending.md) and [net worth](docs/design/net-worth.md) |
+| `docs/` | [Methods](docs/methods.md), [model in equations](docs/model.md), [spending results](docs/results.md), [BLS check](docs/reproduction-2024.md), [net worth](docs/wealth.md), [using the engine in another app](docs/engine.md), and result tables; also the original designs for [spending](docs/design/spending.md) and [net worth](docs/design/net-worth.md) |
 | `app/` | The original R page, no longer updated. The R code in the other folders is still in use. |
 
 ## License

@@ -5,7 +5,7 @@ This tool compares a U.S. household's income, spending, debts and net worth with
 ## What is current
 
 - `R/` and `data-raw/`: **current.** They turn the survey files into the models and hold the reference version of every calculation. New survey data enter here.
-- `web/`: **current.** The public page. `web/engine.js` repeats the calculations of `R/answer.R` and `R/wealth.R` in JavaScript.
+- `web/`: **current.** The public page. `web/engine.js` repeats the calculations of `R/answer.R` and `R/wealth.R` in JavaScript. `docs/engine.md` describes its inputs, outputs and data file; update it when they change.
 - `app/` and `start.sh`: **retired.** The original R page. Nothing else uses it. Don't add features to it, and don't take its retirement as a reason to remove R code elsewhere.
 - `docs/design/`: **history.** Written before the tool was built. Not instructions.
 
