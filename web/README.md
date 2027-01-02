@@ -40,6 +40,10 @@ node web/tests/inputs.js          # the engine refuses bad entries; needs only m
 python web/tests/page.py          # behaviour in Chromium (needs playwright)
 ```
 
+R's answers are in `web/tests/reference/`, so `check.js` needs only `model.pack`. Run `reference.R` again after any change to the R calculations, the models or the data, and commit what it writes. It also makes the file for the check of the trees, which is too large for git; without it that one check is skipped.
+
+GitHub runs `inputs.js`, `check.js` and `page.py` on every push to `main` and every pull request ([`check.yml`](../.github/workflows/check.yml)), with the data file from the release it names. It does not run the R tests, which need the survey files.
+
 Results on 2026-12-31:
 
 | Compared with the R app | Result |

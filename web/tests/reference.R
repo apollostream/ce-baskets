@@ -1,6 +1,7 @@
 # Answers from the R app for fictional households, for web/tests/check.js to compare with.
+# The answers go to web/tests/reference/, which is in git; leaf.bin, 11 MB, goes to data/derived/web_check/, which is not.
 source("R/run_models.R"); for (f in c("model_joint", "compare", "answer", "wealth")) source(paste0("R/", f, ".R"))
-M <- readRDS("data/derived/model.rds"); W <- readRDS("data/derived/wealth.rds"); C <- load_cpi(); PH <- load_phone(); K <- c(W_ASSETS, W_DEBTS); O <- "data/derived/web_check"
+M <- readRDS("data/derived/model.rds"); W <- readRDS("data/derived/wealth.rds"); C <- load_cpi(); PH <- load_phone(); K <- c(W_ASSETS, W_DEBTS); O <- "web/tests/reference"
 pick <- function(x, ...) x[sample.int(length(x), 1, ...)]
 make <- function(i) { set.seed(1000 + i); size <- pick(1:6, prob = c(3, 4, 2, 2, 1, .5)); t <- pick(c("renter", "mortgage", "owned")); end <- sample(2020 * 12 + 12:83, 1)
   inc <- if (i %% 15 == 0) 3000 else round(exp(rnorm(1, 11.2, .7)), -2)
@@ -25,5 +26,5 @@ r2 <- parallel::mclapply(hz, function(q) { a <- answer(q$h, q$spend, M, C, cores
 jsonlite::write_json(r2, file.path(O, "reference_housing.json"), auto_unbox = TRUE, digits = NA, na = "null"); cat("housing option", length(r2), "weak", sum(vapply(r2, `[[`, TRUE, "weak")), "\n")
 if (identical(commandArgs(TRUE), "housing")) quit()
 D <- as.data.frame(M$X[, FEAT]); lf <- list(); for (k in ORDER) { lf[[k]] <- predict(M$chain$f[[k]]$r, D, type = "terminalNodes")$predictions; D[[paste0("y_", k)]] <- M$chain$Y[, k] }
-writeBin(as.integer(do.call(cbind, lf)), file.path(O, "leaf.bin"), size = 2)
+writeBin(as.integer(do.call(cbind, lf)), "data/derived/web_check/leaf.bin", size = 2)
 cat("reference households", length(r), "weak", sum(vapply(r, `[[`, TRUE, "weak")), "\n")

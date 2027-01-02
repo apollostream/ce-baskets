@@ -1,6 +1,6 @@
-// node web/tests/check.js [exact] [spending] [housing] : the browser calculations against the R app. Build the data first; see web/README.md.
+// node web/tests/check.js [exact] [spending] [housing] : the browser calculations against the R app. R's answers are in web/tests/reference/. Needs web/data/model.pack; the tree check also needs leaf.bin, from web/tests/reference.R.
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), { Engine: E } = require('../engine.js');
-const at = f => path.join(__dirname, '../../data/derived/web_check', f), raw = zlib.gunzipSync(fs.readFileSync(path.join(__dirname, '../data/model.pack')));
+const at = f => path.join(__dirname, 'reference', f), LEAF = path.join(__dirname, '../../data/derived/web_check/leaf.bin'), raw = zlib.gunzipSync(fs.readFileSync(path.join(__dirname, '../data/model.pack')));
 const m = E.open(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length)), ref = JSON.parse(fs.readFileSync(at('reference.json'))), N = 40000;
 let failed = 0;
 const want = k => process.argv.length < 3 || process.argv.includes(k); // parts: exact spending housing
@@ -9,11 +9,14 @@ const none = v => v === null || v === undefined || v === 'Inf';
 
 if (want('exact')) {
 // 1. Every surveyed household lands in the same leaf as in ranger.
-const lb = fs.readFileSync(at('leaf.bin')), leaf = new Uint16Array(lb.buffer.slice(lb.byteOffset, lb.byteOffset + lb.length));
+if (!fs.existsSync(LEAF)) console.log('skip leaves: no data/derived/web_check/leaf.bin; web/tests/reference.R makes it');
+else {
+const lb = fs.readFileSync(LEAF), leaf = new Uint16Array(lb.buffer.slice(lb.byteOffset, lb.byteOffset + lb.length));
 let bad = 0;
 for (let g = 0; g < 720; g++) { const seen = new Set(); for (let q = m.start[g]; q < m.start[g + 1]; q++) if (m.count[q]) {
   const c = leaf[g * m.n + m.member[m.first[q]]]; if (seen.has(c)) bad++; seen.add(c); for (let a = 1; a < m.count[q]; a++) if (leaf[g * m.n + m.member[m.first[q] + a]] !== c) bad++; } }
 check('leaves', bad === 0, `${leaf.length} placements, ${bad} different`);
+}
 
 // 2. Income and net worth use no random numbers, so they must agree to rounding.
 const gap = {}, bump = (k, a, b, who) => { if (none(a) !== none(b)) { gap[k] = Infinity; console.log('  missing on one side:', k, who, a, b); return; } if (!none(a)) { const g = Math.abs(a - b) / Math.max(1, Math.abs(b)); if (g > 1e-6 && !(gap[k] > 1e-6)) console.log('  first gap:', k, who, a, b); gap[k] = Math.max(gap[k] || 0, g); } };

@@ -210,6 +210,6 @@ To rewrite the engine in another language, read the arrays above and follow [the
 - **Income, net worth and the trees** use no random numbers in the engine, so they should agree to rounding.
 - **Spending** is simulated, so a different random number generator gives slightly different answers. Gaps should look like simulation noise; `check.js` has the tolerances.
 
-The commands, and the results to expect, are in [`web/README.md`](../web/README.md#checks). They need the full R build, because the R answers are not in git.
+The commands, and the results to expect, are in [`web/README.md`](../web/README.md#checks). R's answers are in `web/tests/reference/`, so the comparison needs only `model.pack`. The check of the trees also needs a file from the full R build.
 
 If you change a calculation here, change it in `R/` too and compare the two. [`CLAUDE.md`](../CLAUDE.md) has the rules for each kind of change.

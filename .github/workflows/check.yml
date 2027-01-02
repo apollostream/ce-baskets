@@ -1,0 +1,45 @@
+# Tests the page and its calculations. The R tests are not run here: they need the survey files.
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  # The release that holds the data file described by data-raw/model.pack.sha256. Change both together.
+  DATA: https://github.com/apollostream/ce-baskets/releases/download/data-2026-12/model.pack
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Get the data file
+        run: curl -fsSL --retry 3 --create-dirs -o web/data/model.pack "$DATA" && sha256sum -c data-raw/model.pack.sha256
+      - name: Bad entries are refused
+        run: node web/tests/inputs.js
+      - name: JavaScript agrees with R
+        run: node web/tests/check.js
+  page:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Get the data file
+        run: curl -fsSL --retry 3 --create-dirs -o web/data/model.pack "$DATA" && sha256sum -c data-raw/model.pack.sha256
+      - name: Install the browser
+        run: pip install playwright==1.66.1 && playwright install --with-deps --only-shell chromium
+      - name: The page works in Chromium
+        run: python web/tests/page.py
