@@ -36,6 +36,7 @@ The page would run without the matching R code, but then nothing independent wou
 ```bash
 ./rs.sh web/tests/reference.R     # answers from the R app, about 3 minutes
 node web/tests/check.js           # compare; or one part: exact, spending, housing
+node web/tests/inputs.js          # the engine refuses bad entries; needs only model.pack
 python web/tests/page.py          # behaviour in Chromium (needs playwright)
 ```
 

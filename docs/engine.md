@@ -10,7 +10,7 @@ This page describes the engine as it is now. It is not a versioned package, and 
 
 ## Before you start
 
-- **The engine does not check its inputs.** It refuses only an unknown state or month, and two cases of the housing option. Anything else wrong gives a wrong answer, not an error: for a household of renters, `tenure: 'x'` moved the income percentile from 50 to 8. Apply [the limits below](#the-household) first.
+- **The engine refuses bad entries.** It throws an error that names the field: for example, for a misspelled home type, a negative amount, text in place of a number, or an unknown asset. It can't tell that a plausible number is wrong, such as a monthly amount given as yearly. Its messages are for developers, so check entries in your own form too. Copies of `engine.js` from before January 2027 did not do this.
 - **Blank means unknown; 0 means none.** Pass `null` for unknown. Never turn a blank into 0.
 - **It covers households in the United States only.**
 - **A percentile of `null` is an answer.** It means that the amount was unknown, or that too few similar households were found. Don't replace it with a number.
@@ -66,7 +66,7 @@ console.log('bank percentile', Math.round(wealth.result.table.a_bank.percentile)
 
 ## The household
 
-Every call takes the same object. The limits are the ones the page's form applies.
+Every call takes the same object. The engine refuses anything outside these limits, which are the ones the page's form applies.
 
 | Field | Meaning | Limits |
 |---|---|---|
@@ -135,7 +135,7 @@ The simulation uses fixed seeds, so the same question always gets the same answe
 
 `Engine.wealth(model, household, own, spent, similar)`
 
-- **`own`:** an object of today's balances, **all 0 or more, debts included**. Assets are `a_home`, `a_vehicles`, `a_bank`, `a_retirement`, `a_investments`, `a_other`; debts are `d_home`, `d_vehicles`, `d_student`, `d_cards`, `d_other`. An item left out is unknown. A misspelled name is ignored without an error.
+- **`own`:** an object of today's balances, **all 0 or more, debts included**. Assets are `a_home`, `a_vehicles`, `a_bank`, `a_retirement`, `a_investments`, `a_other`; debts are `d_home`, `d_vehicles`, `d_student`, `d_cards`, `d_other`. An item left out is unknown.
 - **`spent`:** total yearly spending, used only for `months`. Use `null` if unknown.
 - **`similar`:** traits to match on, as for income, from `Engine.WEALTH_TRAITS`: `age`, `income`, `home`, `size`.
 

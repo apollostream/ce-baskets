@@ -82,6 +82,24 @@
   }
   const shareAny = (v, w, test) => { let a = 0, s = 0; for (let i = 0; i < v.length; i++) { const e = w ? w[i] : 1; s += e; if (test(v[i])) a += e; } return 100 * a / s; };
 
+  // ---------- entries ----------
+  // Refuse what would otherwise get a wrong answer without an error. The form applies the same limits, with friendlier words.
+  const amount = v => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+  function checkHousehold(h) {
+    if (!h || typeof h !== 'object') throw new Error('household: give an object.');
+    const whole = (k, lo, hi) => { if (!Number.isInteger(h[k]) || h[k] < lo || h[k] > hi) throw new Error(`${k}: give a whole number from ${lo} to ${hi}.`); };
+    if (!amount(h.income)) throw new Error('income: give a number, 0 or more.');
+    if (!['renter', 'mortgage', 'owned'].includes(h.tenure)) throw new Error('tenure: give renter, mortgage or owned.');
+    whole('size', 1, 30); whole('kids', 0, h.size - 1); whole('age', 18, 110); whole('earners', 0, h.size);
+    if (typeof h.urban !== 'boolean') throw new Error('urban: give true or false.');
+  }
+  // null or undefined = unknown
+  function checkAmount(k, v) { if (v !== null && v !== undefined && !amount(v)) throw new Error(`${k}: give a number, 0 or more, or null if unknown.`); }
+  function checkSimilar(similar, all) {
+    if (!Array.isArray(similar)) throw new Error('similar: give a list of traits.');
+    similar.forEach(k => { if (!all.includes(k)) throw new Error(`similar: unknown trait ${k}. Choose from ${all.join(', ')}.`); });
+  }
+
   function month(m, h) {
     const p = m.meta.months.find(q => q.y === h.end_year && q.m === h.end_month);
     if (!p) throw new Error('Choose a month from the list.');
@@ -151,6 +169,9 @@
 
   // spend: 12 yearly amounts in page order, null = unknown. margin(r) adds replicate r; finish() gives the margins.
   function spending(m, h, spend, givenHousing, draws = DRAWS) {
+    checkHousehold(h);
+    if (!Array.isArray(spend) || spend.length !== 12) throw new Error('spend: give a list of 12 amounts, in the order of CATS.');
+    CATS.forEach((k, c) => checkAmount(k, spend[c]));
     const x = traits(m, h), p = month(m, h), y = CATS.map((k, c) => known(spend[c]) ? spend[c] : null), pay = y[HOUSING];
     if (givenHousing && !(pay > 0)) throw new Error('Enter a housing payment above $0 to compare on housing cost.');
     const effect = support(m, x, givenHousing ? pay * p.f[m.col.indexOf(HOUSING)] : 0);
@@ -192,6 +213,7 @@
 
   // similar: the traits to match on; the rest are pooled over.
   function income(m, h, similar = INCOME_TRAITS) {
+    checkHousehold(h); checkSimilar(similar, INCOME_TRAITS);
     const { d, n } = m, x = traits(m, h), f = month(m, h).all, on = k => similar.includes(k), all = INCOME_TRAITS.every(on), X = (k, i) => d.h_x[FEAT.indexOf(k) * n + i], ids = [];
     const dw = [['log_size', on('size') ? 1.6 : 0], ['kids', on('size') ? .35 : 0], ['age', on('age') ? .05 : 0], ['earners', on('earners') ? .8 : 0], ['logp', on('prices') ? 4 : 0]];
     for (let i = 0; i < n; i++) if (d.h_w[i] > 0 && (!on('home') || (X('owned', i) === x.owned && X('renter', i) === x.renter))) ids.push(i);
@@ -209,6 +231,9 @@
 
   // own: amounts by name, null = unknown. The five copies of a family count once.
   function wealth(m, h, own, spent, similar = WEALTH_TRAITS) {
+    checkHousehold(h); checkSimilar(similar, WEALTH_TRAITS); checkAmount('spent', spent);
+    if (!own || typeof own !== 'object') throw new Error('own: give an object of balances by name.');
+    Object.keys(own).forEach(k => { if (!ASSETS.includes(k) && !DEBTS.includes(k)) throw new Error(`own: unknown name ${k}.`); checkAmount(k, own[k]); });
     const { d } = m, N = d.s_w.length, ITEMS = m.meta.items, on = k => similar.includes(k), ties = !WEALTH_TRAITS.every(on), p = month(m, h);
     const y = {}, total = ks => ks.every(k => known(own[k])) ? sum(ks.map(k => own[k])) : null;
     ITEMS.forEach(k => { y[k] = known(own[k]) ? own[k] : null; });
