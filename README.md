@@ -167,10 +167,10 @@ Error is measured by quantile loss, a proper scoring rule ([Gneiting and Raftery
 3. Download the Federal Reserve files listed in [the same place](data-raw/SOURCES.md#survey-of-consumer-finances-2025-datarawscf-retrieved-2026-12-31) into `data/raw/scf/`.
 4. Run `./rebuild.sh`. It checks the files against the checksums in `data-raw/survey-files.sha256`, builds the models, packs them for the browser page as `web/data/model.pack`, and runs the R tests. It says at the end whether `model.pack` is identical to the published one. It replaces earlier results in `data/derived/`. It takes about 2 minutes on a 6-core computer. These messages are normal:
    - in `build_wealth`, "NAs introduced by coercion": the Fed's table has text in some cells;
-   - in the tests, two warnings about "levels that are not observed in the data", and one skipped test that needs the "holdout list" from a one-time test.
+   - in the tests, two warnings about "levels that are not observed in the data", and one skipped test. It checks the list of families set aside for the net worth test, which `data-raw/wealth_cv.R` makes and the rebuild does not.
 5. Compare the JavaScript with R, using the commands in [`web/README.md`](web/README.md#checks).
 
-To redraw the charts, run `./rs.sh data-raw/figures.R`. Three of them need saved results from tests that were run once, on purpose, and are not in git; without those results the script leaves the three charts as they are. The rebuild does not run those tests, and you shouldn't either: `data-raw/final.R` and `data-raw/wealth_final.R` score the finished method on households set aside for a single use. They refuse to run twice only where the first result is saved, so nothing stops them in a fresh copy.
+To redraw the charts, run `./rs.sh data-raw/figures.R`. Three of them need saved results from tests that were run once, on purpose, and are not in git; without those results the script leaves the three charts as they are. The rebuild does not run those tests, and their scripts, `data-raw/final.R` and `data-raw/wealth_final.R`, refuse to run: they score the finished method on households set aside for a single use.
 
 If you use Claude Code, [`CLAUDE.md`](CLAUDE.md) gives it the project's rules and the steps for adding a new year of data. Try asking it to explain how a percentile is calculated.
 

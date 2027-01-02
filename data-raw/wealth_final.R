@@ -1,3 +1,5 @@
+# Blocked, because its households were set aside for a single use. Only for a new held-out sample, agreed before anyone sees its results: ONE_TIME_TEST=new-sample
+if (Sys.getenv("ONE_TIME_TEST") != "new-sample") stop("The net worth test was already run, once, on purpose. Its results are in docs/wealth.md. See CLAUDE.md before running it on a new sample.", call. = FALSE)
 # One-time test on the 20% of families set aside. Refuses to run twice.
 # Rerun once on 2026-12-31: total assets had loaded in a wrong number format. The method was not changed.
 source("R/scales.R"); source("R/score.R"); source("R/wealth.R"); library(parallel); OUT <- "data/derived/wealth_test.rds"; if (file.exists(OUT)) stop("the test has already been run")

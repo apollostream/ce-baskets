@@ -21,7 +21,7 @@ This tool compares a U.S. household's income, spending, debts and net worth with
 - **Blank means unknown; 0 means none.** Never fill a blank with 0.
 - **Entries must not leave the browser.** Keep the content security policy in `web/index.html`, and add no outside scripts, fonts or analytics.
 - **Don't script downloads from www.bls.gov.** It refuses them. Ask the user to download the files by hand.
-- **The 2024 test was run once, on purpose.** `final_test()` refuses to run again, but only where its saved result exists, and that is not in git. **In a fresh copy nothing stops it, so don't run `data-raw/final.R` or `data-raw/wealth_final.R`.** Don't delete a saved result to get another try.
+- **The 2024 test was run once, on purpose.** So was the net worth test, apart from one rerun after a loading error. `data-raw/final.R` and `data-raw/wealth_final.R` refuse to run unless `ONE_TIME_TEST=new-sample` is set. Set it only for a new held-out sample that the user has agreed to. Don't set it, call `final_test()` directly, or delete a saved result to get another try.
 
 ## Running and testing
 
